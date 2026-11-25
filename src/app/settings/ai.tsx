@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useT } from '@/i18n';
 import { PROVIDERS, testProvider } from '@/services/ai/client';
+import { AppError, toAppError } from '@/utils/errors';
 import { getAiKey, getGoogleVisionKey, getUsdaKey, maskKey, setSecret } from '@/services/secrets';
 import { isMlkitOcrAvailable } from 'mlkit-ocr';
 import { useAppStore, useSettings } from '@/stores/app';
@@ -27,6 +28,7 @@ export default function AiSettingsScreen() {
   const [keyInfo, setKeyInfo] = useState<{ key: string | null; origin: 'app' | 'env' | null }>({ key: null, origin: null });
   const [keyInput, setKeyInput] = useState('');
   const [testing, setTesting] = useState(false);
+  const [check, setCheck] = useState<{ ok: true; model: string } | { ok: false; error: AppError } | null>(null);
   const [models, setModels] = useState<string[] | null>(null);
   const [modelSheet, setModelSheet] = useState(false);
   const [vision, setVision] = useState<string | null>(null);
@@ -53,17 +55,28 @@ export default function AiSettingsScreen() {
     }
   };
 
+  // Lists models and runs one tiny generation, so a key that cannot generate shows why.
   const test = async () => {
     if (!keyInfo.key) return;
     setTesting(true);
+    setCheck(null);
     try {
-      const res = await testProvider(provider, keyInfo.key);
+      const res = await testProvider(provider, keyInfo.key, settings.aiModel ?? null);
       setModels(res.models);
-      toast(t('ai.testOk', { count: res.models.length }));
+      setCheck({ ok: true, model: res.model });
     } catch (e) {
-      toastError(e);
+      setCheck({ ok: false, error: toAppError(e) });
     } finally {
       setTesting(false);
+    }
+  };
+
+  const loadModels = async () => {
+    if (!keyInfo.key) return;
+    try {
+      setModels(await PROVIDERS[provider].listModels(keyInfo.key));
+    } catch (e) {
+      toastError(e);
     }
   };
 
@@ -120,6 +133,13 @@ export default function AiSettingsScreen() {
           <Button label={t('ai.test')} variant="tonal" onPress={test} loading={testing} disabled={!keyInfo.key} />
           <Button label={t('ai.getKey')} variant="text" onPress={() => void Linking.openURL(KEY_HELP[provider])} />
         </View>
+        {check ? (
+          check.ok ? (
+            <Notice tone="info" text={t('ai.testOk', { model: check.model })} style={styles.mt} />
+          ) : (
+            <Notice tone="error" text={t(`errors.${check.error.code}`)} detail={check.error.detail ?? null} style={styles.mt} />
+          )
+        ) : null}
       </View>
 
       <SectionTitle title={t('ai.model')} />
@@ -128,7 +148,7 @@ export default function AiSettingsScreen() {
         subtitle={PROVIDERS[provider].label}
         chevron
         onPress={async () => {
-          if (!models && keyInfo.key) await test();
+          if (!models && keyInfo.key) await loadModels();
           setModelSheet(true);
         }}
       />

@@ -28,12 +28,19 @@ export class AppError extends Error {
   readonly code: AppErrorCode;
   readonly cause?: unknown;
   readonly retryable: boolean;
+  /**
+   * Short reason from an external service (model, HTTP status, the service's own message),
+   * safe to show under the translated error so a failure can be understood and reported.
+   * Never contains keys or personal data.
+   */
+  readonly detail?: string;
 
-  constructor(code: AppErrorCode, message?: string, options: { cause?: unknown; retryable?: boolean } = {}) {
+  constructor(code: AppErrorCode, message?: string, options: { cause?: unknown; retryable?: boolean; detail?: string } = {}) {
     super(message ?? code);
     this.name = 'AppError';
     this.code = code;
     this.cause = options.cause;
+    this.detail = options.detail;
     this.retryable = options.retryable ?? ['offline', 'timeout', 'rate_limited', 'provider_unavailable'].includes(code);
   }
 }

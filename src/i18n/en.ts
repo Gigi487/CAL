@@ -150,7 +150,7 @@ export const en: Dictionary = {
     validation: 'Check the values you entered.',
     unknown: 'Something went wrong. Try again.',
   },
-  validation: { nameRequired: 'Enter a name', positive: 'Enter a quantity above zero', barcode: 'Invalid barcode (EAN-8, EAN-13 or UPC)' },
+  validation: { nameRequired: 'Enter a name', range: 'Enter a value between {{min}} and {{max}}', positive: 'Enter a quantity above zero', barcode: 'Invalid barcode (EAN-8, EAN-13 or UPC)' },
   greeting: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', withName: '{{greeting}}, {{name}}' },
   home: {
     remainingKcal: '{{unit}} left',
@@ -538,7 +538,7 @@ export const en: Dictionary = {
     modelAuto: 'Automatic (latest Flash)',
     modelDefault: 'Default ({{value}})',
     test: 'Check key',
-    testOk: 'Key valid · {{count}} models available',
+    testOk: 'Key works: {{model}} answered.',
     loadModels: 'Choose model',
     ocr: 'Label reading',
     ocrHelp: 'On-device OCR works offline. Google Vision and AI need a connection.',

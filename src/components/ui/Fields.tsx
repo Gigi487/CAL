@@ -18,7 +18,7 @@ export interface FieldProps extends Omit<TextInputProps, 'style' | 'onChange'> {
 }
 
 /** Outlined Material text field with label above, help/error below. */
-export function Field({ label, help, error, suffix, style, leading, flagged, multiline, ...rest }: FieldProps) {
+export function Field({ label, help, error, suffix, style, leading, flagged, multiline, onFocus, onBlur, ...rest }: FieldProps) {
   const { c, radius, type } = useTheme();
   const [focused, setFocused] = useState(false);
   const border = error ? c.error : flagged ? c.warning : focused ? c.semola : c.line;
@@ -44,11 +44,11 @@ export function Field({ label, help, error, suffix, style, leading, flagged, mul
           maxFontSizeMultiplier={1.6}
           onFocus={(e) => {
             setFocused(true);
-            rest.onFocus?.(e);
+            onFocus?.(e);
           }}
           onBlur={(e) => {
             setFocused(false);
-            rest.onBlur?.(e);
+            onBlur?.(e);
           }}
           style={[type.body, styles.input, { color: c.ink, textAlignVertical: multiline ? 'top' : 'center', paddingTop: multiline ? 12 : 0 }]}
           accessibilityLabel={label}
@@ -88,38 +88,70 @@ const fmt = (v: number | null, decimals: number) =>
 
 /**
  * Numeric field accepting Italian and English notation ("12,5" / "12.5"). Keeps the
- * user's text while typing and reports a parsed number (or null when empty/invalid).
+ * user's text while typing and reports a parsed number, or null when the text is empty,
+ * invalid or outside [min, max]. It never clamps what is being typed: clamping on every
+ * keystroke turned the first digit of "72" into the minimum (20) before the second could
+ * be entered. An out-of-range value is explained under the field once the user leaves it.
  */
-export function NumberField({ value, onChange, decimals = 1, step = 1, min = 0, max = 100000, stepper, ...rest }: NumberFieldProps) {
+export function NumberField({ value, onChange, decimals = 1, step = 1, min = 0, max = 100000, stepper, error, onFocus, onBlur, ...rest }: NumberFieldProps) {
   const { t } = useT();
   const { c } = useTheme();
   const [text, setText] = useState(fmt(value, decimals));
   const [seen, setSeen] = useState(value);
+  const [left, setLeft] = useState(false);
   // Follow external value changes (stepper, presets) without clobbering what the user types.
   if (seen !== value) {
     setSeen(value);
-    if (parseLocaleNumber(text) !== value) setText(fmt(value, decimals));
+    if (parseLocaleNumber(text.replace(/[.,]$/, '')) !== value) setText(fmt(value, decimals));
   }
+
+  // A trailing separator ("72," while typing the decimal) still means 72.
+  const parseTyped = (s: string) => parseLocaleNumber(s.replace(/[.,]$/, ''));
+  const parsed = parseTyped(text);
+  const outOfRange = parsed != null && (parsed < min || parsed > max);
+  const rangeError = left && outOfRange ? t('validation.range', { min: fmt(min, decimals), max: fmt(max, decimals) }) : null;
 
   const change = (s: string) => {
     const cleaned = s.replace(/[^0-9.,]/g, '');
     setText(cleaned);
-    const n = parseLocaleNumber(cleaned);
-    onChange(n == null ? null : Math.min(max, Math.max(min, n)));
-  };
-  const bump = (dir: 1 | -1) => {
-    const next = Math.min(max, Math.max(min, Math.round(((value ?? 0) + dir * step) * 1000) / 1000));
-    setText(fmt(next, decimals));
+    const n = parseTyped(cleaned);
+    const next = n != null && n >= min && n <= max ? n : null;
+    // Remember what we reported so the parent's echo does not overwrite the typed text.
+    setSeen(next);
     onChange(next);
   };
+  const bump = (dir: 1 | -1) => {
+    const base = value ?? (parsed != null ? Math.min(max, Math.max(min, parsed)) : min);
+    const next = Math.min(max, Math.max(min, Math.round((base + dir * step) * 1000) / 1000));
+    setText(fmt(next, decimals));
+    setSeen(next);
+    onChange(next);
+  };
+  const fieldProps = {
+    ...rest,
+    value: text,
+    onChangeText: change,
+    keyboardType: 'decimal-pad' as const,
+    inputMode: 'decimal' as const,
+    error: error ?? rangeError,
+    onFocus: (e: Parameters<NonNullable<FieldProps['onFocus']>>[0]) => {
+      setLeft(false);
+      onFocus?.(e);
+    },
+    onBlur: (e: Parameters<NonNullable<FieldProps['onBlur']>>[0]) => {
+      setLeft(true);
+      onBlur?.(e);
+    },
+  };
 
-  if (!stepper) return <Field {...rest} value={text} onChangeText={change} keyboardType="decimal-pad" inputMode="decimal" />;
+  if (!stepper) return <Field {...fieldProps} />;
   return (
-    <View style={styles.stepperRow}>
+    // Buttons line up with the input box: below a label (bottom edge) or above a message (top edge).
+    <View style={[styles.stepperRow, { alignItems: rest.label ? 'flex-end' : 'flex-start' }]}>
       <Tap onPress={() => bump(-1)} accessibilityLabel={t('a11y.decrease')} style={[styles.stepBtn, { backgroundColor: c.surface2 }]} haptic="selection">
         <Minus size={20} color={c.ink} />
       </Tap>
-      <Field {...rest} style={[styles.flex, rest.style]} value={text} onChangeText={change} keyboardType="decimal-pad" inputMode="decimal" />
+      <Field {...fieldProps} style={[styles.flex, rest.style]} />
       <Tap onPress={() => bump(1)} accessibilityLabel={t('a11y.increase')} style={[styles.stepBtn, { backgroundColor: c.surface2 }]} haptic="selection">
         <Plus size={20} color={c.ink} />
       </Tap>

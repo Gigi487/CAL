@@ -43,7 +43,22 @@ export function EmptyState({ icon: Icon, title, body, action, style }: { icon?: 
 }
 
 /** Inline notice: info (neutral), warning (check this), error, offline. */
-export function Notice({ tone = 'info', text, children, action, style }: { tone?: 'info' | 'warning' | 'error' | 'offline'; text?: string; children?: ReactNode; action?: { label: string; onPress: () => void }; style?: StyleProp<ViewStyle> }) {
+export function Notice({
+  tone = 'info',
+  text,
+  detail,
+  children,
+  action,
+  style,
+}: {
+  tone?: 'info' | 'warning' | 'error' | 'offline';
+  text?: string;
+  /** Short technical reason from a service (model, HTTP status, message), shown small and selectable. */
+  detail?: string | null;
+  children?: ReactNode;
+  action?: { label: string; onPress: () => void };
+  style?: StyleProp<ViewStyle>;
+}) {
   const { c, radius } = useTheme();
   const map = {
     info: { bg: c.surface2, fg: c.ink2, icon: Info },
@@ -59,6 +74,11 @@ export function Notice({ tone = 'info', text, children, action, style }: { tone?
         {text ? (
           <Txt variant="bodySmall" color={tone === 'info' || tone === 'offline' ? c.ink2 : c.ink}>
             {text}
+          </Txt>
+        ) : null}
+        {detail ? (
+          <Txt variant="caption" tone="ink3" selectable style={styles.noticeDetail}>
+            {detail}
           </Txt>
         ) : null}
         {children}
@@ -131,6 +151,7 @@ const styles = StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'flex-start', padding: 12, gap: 10 },
   noticeIcon: { marginTop: 1 },
   noticeAction: { minHeight: 32, justifyContent: 'center' },
+  noticeDetail: { marginTop: 4 },
   snackWrap: { position: 'absolute', left: 12, right: 12 },
   snack: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8, paddingVertical: 8, gap: 8 },
   snackAction: { minHeight: 48, minWidth: 64, flexShrink: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },

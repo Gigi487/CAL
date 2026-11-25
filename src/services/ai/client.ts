@@ -136,8 +136,16 @@ export async function runChat(system: string, messages: AIMessage[], signal?: Ab
   return { text: res.text, provider: cfg.provider.id };
 }
 
-/** Lightweight key check used by the settings screen. */
-export async function testProvider(id: AIProviderId, apiKey: string): Promise<{ ok: boolean; models: string[] }> {
-  const models = await PROVIDERS[id].listModels(apiKey);
-  return { ok: true, models };
+/**
+ * Key check used by the settings screen: lists the models, then runs one tiny generation,
+ * because a key can list models and still be unable to generate (no quota, region).
+ */
+export async function testProvider(id: AIProviderId, apiKey: string, model: string | null = null): Promise<{ ok: boolean; models: string[]; model: string }> {
+  const provider = PROVIDERS[id];
+  const models = await provider.listModels(apiKey);
+  const res = await provider.generate(
+    { system: 'You are a connectivity check. Reply with the single word OK.', messages: [{ role: 'user', parts: [{ type: 'text', text: 'OK?' }] }], maxOutputTokens: 256, timeoutMs: 30000 },
+    { apiKey, model },
+  );
+  return { ok: true, models, model: res.model };
 }

@@ -86,6 +86,7 @@ export default function AssistantScreen() {
           <Notice
             tone={error.code === 'offline' ? 'offline' : 'error'}
             text={t(`errors.${error.code}`)}
+            detail={error.detail}
             action={error.code === 'provider_not_configured' || error.code === 'provider_auth' ? { label: t('scanner.configureAi'), onPress: () => router.push('/settings/ai') } : undefined}
           />
         ) : null}

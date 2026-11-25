@@ -161,6 +161,7 @@ export const it = {
   },
   validation: {
     nameRequired: 'Inserisci un nome',
+    range: 'Inserisci un valore tra {{min}} e {{max}}',
     positive: 'Inserisci una quantità maggiore di zero',
     barcode: 'Codice a barre non valido (EAN-8, EAN-13 o UPC)',
   },
@@ -594,7 +595,7 @@ export const it = {
     modelAuto: 'Automatico (Flash più recente)',
     modelDefault: 'Predefinito ({{value}})',
     test: 'Verifica chiave',
-    testOk: 'Chiave valida · {{count}} modelli disponibili',
+    testOk: 'Chiave valida: {{model}} ha risposto.',
     loadModels: 'Scegli modello',
     ocr: 'Lettura etichette',
     ocrHelp: 'L\'OCR sul telefono funziona offline. Google Vision e AI richiedono connessione.',

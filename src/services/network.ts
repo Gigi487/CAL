@@ -14,6 +14,8 @@ export interface FetchOptions extends RequestInit {
   timeoutMs?: number;
   /** External signal (e.g. screen unmounted) combined with the timeout. */
   signal?: AbortSignal;
+  /** Return HTTP error responses instead of mapping them, so the caller can read the body. */
+  rawErrors?: boolean;
 }
 
 /**
@@ -21,13 +23,14 @@ export interface FetchOptions extends RequestInit {
  * Response bodies of failed requests are kept out of user-facing messages.
  */
 export async function fetchWithTimeout(url: string, options: FetchOptions = {}): Promise<Response> {
-  const { timeoutMs = 20000, signal, ...init } = options;
+  const { timeoutMs = 20000, signal, rawErrors = false, ...init } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const onAbort = () => controller.abort();
   signal?.addEventListener('abort', onAbort);
   try {
     const res = await fetch(url, { ...init, signal: controller.signal });
+    if (rawErrors) return res;
     if (res.status === 401 || res.status === 403) throw new AppError('provider_auth', `HTTP ${res.status}`);
     if (res.status === 429) throw new AppError('rate_limited', 'HTTP 429');
     if (res.status >= 500) throw new AppError('provider_unavailable', `HTTP ${res.status}`);

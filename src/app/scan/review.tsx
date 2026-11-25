@@ -102,7 +102,7 @@ export default function ReviewScreen() {
       <Screen header={<TopBar title={t('review.title')} subtitle={t(`scanner.modes.${session.mode}`)} />} contentContainerStyle={styles.content}>
         {error ? (
           <View style={styles.errorBox}>
-            <Notice tone={error.code === 'offline' ? 'offline' : 'error'} text={t(`errors.${error.code}`)} />
+            <Notice tone={error.code === 'offline' ? 'offline' : 'error'} text={t(`errors.${error.code}`)} detail={error.detail} />
             <View style={styles.errorActions}>
               {error.retryable || error.code === 'invalid_response' ? <Button
                   label={t('common.retry')}
