@@ -1,0 +1,7 @@
+{
+  "name": "mlkit-ocr",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "Local Expo module: on-device OCR with Google ML Kit Text Recognition and label image preprocessing."
+}

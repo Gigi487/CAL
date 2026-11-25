@@ -1,0 +1,9 @@
+{
+  "plugins": [
+    "expo-sqlite",
+    "expo-sharing",
+    "expo-secure-store",
+    "expo-localization",
+    "expo-build-properties"
+  ]
+}

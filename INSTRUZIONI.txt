@@ -1,0 +1,1421 @@
+# PROGETTO: AI FOOD TRACKER – SMART NUTRITION APP
+
+Voglio che tu sviluppi un'applicazione completa, moderna e realmente funzionante per il monitoraggio dell'alimentazione quotidiana. L'app deve permettere di fotografare gli alimenti, leggere automaticamente le informazioni nutrizionali dalle etichette, riconoscere i piatti tramite AI, salvare tutto nei pasti giornalieri e tenere traccia in tempo reale di calorie, macronutrienti e altri valori nutrizionali.
+
+Non voglio una semplice demo, un mockup o una UI statica. Voglio un prodotto realmente utilizzabile, con architettura solida, database persistente, funzionalità complete, design curato e codice facilmente estendibile.
+
+Prima di iniziare, analizza il progetto e scegli un'architettura coerente. Se il progetto è vuoto, inizializzalo completamente. Se contiene già codice, analizzalo e integra le nuove funzionalità senza distruggere quelle esistenti.
+
+---
+
+# 1. OBIETTIVO PRINCIPALE
+
+L'app deve essere un assistente personale per la nutrizione.
+
+L'utente deve poter:
+
+- Fotografare un alimento.
+- Fotografare una tabella nutrizionale.
+- Fotografare un piatto già preparato.
+- Scannerizzare un codice a barre.
+- Inserire manualmente un alimento.
+- Cercare un alimento in un database.
+- Specificare quantità e porzioni.
+- Registrare l'alimento all'interno di uno specifico pasto.
+- Visualizzare immediatamente calorie e macronutrienti.
+- Monitorare il totale giornaliero.
+- Confrontare i propri consumi con obiettivi personalizzati.
+- Consultare statistiche giornaliere, settimanali e mensili.
+- Modificare o eliminare qualsiasi alimento registrato.
+
+L'esperienza deve essere estremamente veloce: aggiungere un alimento deve richiedere il minor numero di passaggi possibile.
+
+---
+
+# 2. TECNOLOGIE E ARCHITETTURA
+
+Scegli uno stack moderno, affidabile e adatto a un'app mobile.
+
+Preferibilmente:
+
+- Frontend mobile: React Native con Expo e TypeScript.
+- Navigazione: Expo Router.
+- UI: componenti custom, design system coerente.
+- State management: Zustand oppure una soluzione equivalente.
+- Database locale: SQLite.
+- ORM: Drizzle ORM se compatibile con la piattaforma.
+- Backend: Node.js + TypeScript, se necessario.
+- API: REST oppure un'architettura equivalente ben strutturata.
+- Autenticazione: implementabile e predisposta per account.
+- Storage immagini: locale e/o cloud, con architettura predisposta.
+- OCR: sistema OCR affidabile per leggere etichette.
+- AI Vision: integrazione con API multimodali per riconoscimento alimenti e analisi delle immagini.
+- Barcode scanner: supporto alla scansione dei codici EAN/UPC.
+- Grafici: libreria performante e moderna.
+- Notifiche: notifiche locali opzionali.
+- Configurazione: variabili d'ambiente tramite file `.env`.
+
+Se ritieni che uno stack alternativo sia più adatto, puoi modificarlo, ma motiva brevemente la scelta e mantieni l'app realmente mobile-first.
+
+L'app deve funzionare anche offline per consultare i dati salvati e registrare pasti. Quando la connessione torna disponibile, deve sincronizzare i dati se è presente un sistema cloud.
+
+---
+
+# 3. DESIGN E USER EXPERIENCE
+
+Voglio un design estremamente curato, moderno e premium.
+
+Riferimenti estetici:
+
+- Apple Health.
+- Linear.
+- Arc.
+- UI moderne di app fitness.
+- Design minimalista ma ricco di informazioni.
+- Dashboard con visualizzazioni chiare.
+- Dark mode come tema principale.
+- Light mode opzionale.
+
+Non utilizzare un'interfaccia generica da template.
+
+## Design system
+
+Implementa:
+
+- Palette colori coerente.
+- Typography system.
+- Spaziature uniformi.
+- Componenti riutilizzabili.
+- Card con gerarchie visive chiare.
+- Icone coerenti.
+- Animazioni leggere.
+- Feedback visivi per ogni interazione.
+- Skeleton loading.
+- Stati vuoti ben progettati.
+- Error states.
+- Toast e notifiche.
+- Modal e bottom sheet.
+- Microanimazioni.
+- Transizioni fluide.
+
+Evita:
+
+- UI eccessivamente affollata.
+- Troppe card inutili.
+- Gradienti abusati.
+- Elementi decorativi che non servono.
+- Grafici incomprensibili.
+- Font troppo piccoli.
+- Layout simile a un pannello amministrativo.
+
+L'interfaccia deve sembrare un'app commerciale pronta per essere pubblicata.
+
+---
+
+# 4. NAVIGAZIONE PRINCIPALE
+
+Implementa una navigazione inferiore con queste sezioni:
+
+1. Home
+2. Diario
+3. Scanner
+4. Progressi
+5. Profilo
+
+Lo Scanner deve avere un accesso particolarmente rapido e facilmente raggiungibile.
+
+---
+
+# 5. HOME – DASHBOARD GIORNALIERA
+
+La schermata principale deve mostrare una panoramica completa della giornata.
+
+## Header
+
+Mostra:
+
+- Data corrente.
+- Saluto personalizzato.
+- Profilo utente.
+- Possibilità di cambiare giorno.
+- Stato della giornata.
+
+## Calorie
+
+Visualizza:
+
+- Calorie consumate.
+- Obiettivo giornaliero.
+- Calorie rimanenti.
+- Percentuale del target raggiunta.
+
+Utilizza un grafico circolare o una visualizzazione equivalente.
+
+Esempio:
+
+1.850 / 2.400 kcal
+
+550 kcal rimanenti.
+
+La visualizzazione deve aggiornarsi immediatamente quando viene aggiunto, modificato o eliminato un alimento.
+
+## Macronutrienti
+
+Visualizza tre indicatori:
+
+- Proteine.
+- Carboidrati.
+- Grassi.
+
+Per ciascuno mostra:
+
+- Quantità consumata.
+- Obiettivo.
+- Quantità restante.
+- Percentuale raggiunta.
+- Grafico visuale.
+
+Utilizza unità in grammi.
+
+## Altri nutrienti
+
+Quando disponibili, mostra:
+
+- Fibre.
+- Zuccheri.
+- Grassi saturi.
+- Sodio.
+- Sale.
+- Colesterolo.
+
+## Riepilogo pasti
+
+Visualizza i pasti della giornata:
+
+- Colazione.
+- Spuntino mattutino.
+- Pranzo.
+- Spuntino pomeridiano.
+- Cena.
+- Spuntino serale.
+
+Ogni pasto deve mostrare:
+
+- Alimenti registrati.
+- Calorie totali.
+- Proteine.
+- Carboidrati.
+- Grassi.
+
+Se un pasto non contiene alimenti, mostra un pulsante per aggiungerne rapidamente uno.
+
+## Quick actions
+
+Implementa azioni rapide:
+
+- Fotografa alimento.
+- Scannerizza barcode.
+- Inserisci manualmente.
+- Cerca alimento.
+- Aggiungi acqua.
+- Registra peso.
+- Copia pasto da ieri.
+
+---
+
+# 6. AI FOOD SCANNER – FOTOGRAFIA DEGLI ALIMENTI
+
+Questa è una delle funzionalità più importanti dell'app.
+
+L'utente deve poter aprire la fotocamera e fotografare:
+
+- Un piatto di cibo.
+- Un singolo alimento.
+- Una confezione.
+- Una tabella nutrizionale.
+- Una porzione di cibo.
+- Più alimenti contemporaneamente.
+
+## Modalità di scansione
+
+Implementa diverse modalità:
+
+### A. Riconoscimento del piatto
+
+L'AI analizza la fotografia e identifica:
+
+- Alimenti presenti.
+- Ingredienti probabili.
+- Quantità approssimative.
+- Peso stimato in grammi.
+- Metodo di cottura, se riconoscibile.
+- Condimenti probabili.
+- Calorie stimate.
+- Proteine.
+- Carboidrati.
+- Grassi.
+- Fibre.
+
+Esempio:
+
+Fotografia di un piatto contenente pasta, pollo e pomodori.
+
+L'AI potrebbe restituire:
+
+- Pasta: 180 g.
+- Pollo: 120 g.
+- Pomodoro: 80 g.
+- Olio EVO: 10 g, se riconoscibile o ipotizzato.
+
+Tutti i valori devono essere indicati come STIME.
+
+L'AI non deve fingere di conoscere quantità precise da una fotografia.
+
+## B. Riconoscimento di un singolo alimento
+
+Quando viene fotografato un alimento:
+
+- Identifica l'alimento.
+- Riconosci la variante.
+- Stima il peso.
+- Calcola i nutrienti.
+- Permetti di correggere peso e quantità.
+
+## C. Analisi di una confezione
+
+L'AI deve identificare:
+
+- Nome prodotto.
+- Brand.
+- Variante.
+- Peso della confezione.
+- Quantità per porzione.
+- Ingredienti.
+- Allergeni, quando leggibili.
+- Valori nutrizionali.
+
+Se possibile, riconosci automaticamente la confezione.
+
+## D. Fotografia della tabella nutrizionale
+
+Questa funzione deve essere particolarmente precisa.
+
+L'utente fotografa la tabella nutrizionale e il sistema estrae:
+
+- Energia in kcal.
+- Energia in kJ.
+- Grassi.
+- Grassi saturi.
+- Carboidrati.
+- Zuccheri.
+- Fibre.
+- Proteine.
+- Sale.
+- Sodio, se indicato.
+- Colesterolo, se indicato.
+
+Deve riconoscere se i valori sono espressi:
+
+- Per 100 g.
+- Per 100 ml.
+- Per porzione.
+- Per confezione.
+
+L'utente deve poter selezionare quale tipo di valore utilizzare.
+
+### OCR
+
+Implementa OCR per estrarre il testo dalla fotografia.
+
+Il sistema deve:
+
+1. Correggere orientamento.
+2. Migliorare contrasto.
+3. Ritagliare automaticamente la tabella.
+4. Riconoscere testo e numeri.
+5. Interpretare le unità.
+6. Identificare le righe nutrizionali.
+7. Validare i valori.
+8. Presentare i risultati all'utente.
+
+Non affidarti esclusivamente all'AI per estrarre valori numerici se è possibile usare OCR e parsing strutturato.
+
+### Validazione
+
+Se un valore sembra anomalo:
+
+- Segnalalo.
+- Non correggerlo silenziosamente.
+- Chiedi conferma all'utente.
+
+Per esempio, se un alimento riporta 900 g di proteine per 100 g, il valore deve essere considerato sospetto.
+
+---
+
+# 7. SCHERMATA DI CONFERMA DELLO SCANNER
+
+Dopo l'analisi, non salvare automaticamente dati potenzialmente errati.
+
+Mostra una schermata di conferma con:
+
+- Foto.
+- Nome alimento.
+- Descrizione.
+- Quantità.
+- Unità.
+- Calorie.
+- Proteine.
+- Carboidrati.
+- Grassi.
+- Fibre.
+- Altri nutrienti disponibili.
+
+L'utente deve poter:
+
+- Modificare il nome.
+- Modificare il peso.
+- Modificare tutti i valori nutrizionali.
+- Cambiare quantità.
+- Cambiare unità.
+- Aggiungere ingredienti.
+- Rimuovere ingredienti.
+- Salvare come alimento personale.
+- Selezionare il pasto.
+- Salvare nel diario.
+
+Implementa un pulsante:
+
+**Aggiungi al diario**
+
+---
+
+# 8. CALCOLO NUTRIZIONALE AUTOMATICO
+
+Il sistema deve calcolare i nutrienti in base alla quantità effettivamente consumata.
+
+Se i valori nutrizionali sono riferiti a 100 g:
+
+Formula:
+
+Valore consumato = valore per 100 g × quantità consumata / 100
+
+Esempio:
+
+Un prodotto contiene:
+
+- 250 kcal / 100 g.
+- 20 g proteine / 100 g.
+- 30 g carboidrati / 100 g.
+- 10 g grassi / 100 g.
+
+L'utente consuma 150 g.
+
+L'app calcola automaticamente:
+
+- 375 kcal.
+- 30 g proteine.
+- 45 g carboidrati.
+- 15 g grassi.
+
+Implementa questo calcolo centralmente, evitando formule duplicate nelle schermate.
+
+---
+
+# 9. GESTIONE DEI PASTI
+
+Ogni giorno deve contenere pasti separati.
+
+Categorie:
+
+- Colazione.
+- Spuntino.
+- Pranzo.
+- Merenda.
+- Cena.
+- Spuntino serale.
+- Altro.
+
+L'utente deve poter:
+
+- Aggiungere alimenti.
+- Rimuovere alimenti.
+- Modificare alimenti.
+- Spostare un alimento da un pasto a un altro.
+- Modificare l'orario.
+- Aggiungere note.
+- Aggiungere foto.
+- Duplicare un alimento.
+- Duplicare un pasto.
+- Copiare un pasto da un altro giorno.
+
+## Pasti personalizzati
+
+Permetti di creare pasti personalizzati.
+
+Esempio:
+
+"Colazione abituale"
+
+Contiene:
+
+- 250 ml latte.
+- 40 g cereali.
+- 1 banana.
+
+L'utente può salvare questo pasto e riutilizzarlo con un solo tap.
+
+---
+
+# 10. DATABASE ALIMENTI
+
+Implementa un database alimentare.
+
+Ogni alimento deve contenere:
+
+- ID.
+- Nome.
+- Nome alternativo.
+- Brand.
+- Categoria.
+- Descrizione.
+- Barcode.
+- Peso di riferimento.
+- Unità di riferimento.
+- Calorie.
+- Proteine.
+- Carboidrati.
+- Grassi.
+- Fibre.
+- Zuccheri.
+- Grassi saturi.
+- Sale.
+- Sodio.
+- Colesterolo.
+- Ingredienti.
+- Allergeni.
+- Foto.
+- Fonte dei dati.
+- Data di creazione.
+- Data di aggiornamento.
+- Preferito.
+- Alimento verificato o stimato.
+
+## Categorie
+
+Implementa categorie:
+
+- Carne.
+- Pesce.
+- Frutta.
+- Verdura.
+- Cereali.
+- Pasta.
+- Pane.
+- Latticini.
+- Formaggi.
+- Dolci.
+- Snack.
+- Bevande.
+- Legumi.
+- Condimenti.
+- Fast food.
+- Piatti pronti.
+- Altro.
+
+---
+
+# 11. RICERCA ALIMENTI
+
+Implementa una ricerca rapida.
+
+La ricerca deve:
+
+- Essere istantanea.
+- Supportare nomi parziali.
+- Supportare brand.
+- Supportare barcode.
+- Supportare alimenti recenti.
+- Supportare preferiti.
+
+Quando l'utente cerca un alimento, mostra:
+
+- Nome.
+- Brand.
+- Calorie per 100 g.
+- Macronutrienti.
+- Immagine, se disponibile.
+
+Ordina i risultati in modo intelligente:
+
+1. Alimenti utilizzati frequentemente.
+2. Alimenti recenti.
+3. Preferiti.
+4. Risultati database.
+
+---
+
+# 12. BARCODE SCANNER
+
+Implementa scanner per codici a barre.
+
+Quando l'utente scansiona un barcode:
+
+1. Leggi il codice.
+2. Cerca il prodotto nel database locale.
+3. Se non trovato, cerca in una fonte esterna.
+4. Recupera informazioni nutrizionali.
+5. Mostra il prodotto.
+6. Permetti di modificare la porzione.
+7. Permetti di aggiungerlo al diario.
+
+Se possibile, integra Open Food Facts.
+
+Se il prodotto non viene trovato:
+
+- Permetti di fotografare la tabella nutrizionale.
+- Permetti di inserire i valori manualmente.
+- Salva il prodotto nel database personale.
+
+---
+
+# 13. DATABASE ESTERNI
+
+Predisponi integrazioni con database alimentari esterni.
+
+Possibili fonti:
+
+- Open Food Facts.
+- USDA FoodData Central.
+- Database alimentari locali.
+
+Usa API quando disponibili.
+
+Implementa:
+
+- Cache.
+- Gestione errori.
+- Rate limiting.
+- Timeout.
+- Fallback.
+- Deduplicazione.
+- Salvataggio locale dei risultati.
+
+Non dipendere esclusivamente da API esterne.
+
+---
+
+# 14. DIARIO ALIMENTARE
+
+Implementa una schermata Diario.
+
+Permetti di selezionare:
+
+- Oggi.
+- Ieri.
+- Una data specifica.
+
+Visualizza:
+
+- Totale calorie.
+- Proteine.
+- Carboidrati.
+- Grassi.
+- Fibre.
+- Acqua.
+- Lista dei pasti.
+
+Ogni alimento deve essere modificabile.
+
+Implementa un calendario per navigare tra le giornate.
+
+---
+
+# 15. OBIETTIVI NUTRIZIONALI
+
+L'utente deve poter impostare obiettivi personalizzati:
+
+- Calorie giornaliere.
+- Proteine.
+- Carboidrati.
+- Grassi.
+- Fibre.
+- Acqua.
+
+Permetti di impostare gli obiettivi manualmente.
+
+In futuro, predisponi una configurazione che permetta di suggerire obiettivi sulla base di:
+
+- Età.
+- Altezza.
+- Peso.
+- Attività fisica.
+- Obiettivo personale.
+
+Non impostare automaticamente obiettivi medici o restrittivi.
+
+L'app deve essere informativa e non deve incoraggiare comportamenti alimentari estremi.
+
+---
+
+# 16. PROGRESSI E STATISTICHE
+
+Crea una schermata Progressi.
+
+Visualizza grafici per:
+
+- Calorie giornaliere.
+- Proteine.
+- Carboidrati.
+- Grassi.
+- Fibre.
+- Acqua.
+- Peso corporeo, se registrato.
+
+Filtri:
+
+- 7 giorni.
+- 30 giorni.
+- 90 giorni.
+- 6 mesi.
+- 1 anno.
+
+Implementa statistiche:
+
+- Media calorie.
+- Media proteine.
+- Giorni registrati.
+- Distribuzione dei macronutrienti.
+- Giorni in cui sono stati raggiunti gli obiettivi.
+- Consistenza nel tracking.
+- Media settimanale.
+- Confronto tra periodi.
+
+Non utilizzare grafici inutilmente complessi.
+
+---
+
+# 17. TRACKING DEL PESO
+
+Implementa una funzione opzionale per registrare il peso.
+
+L'utente può:
+
+- Inserire peso manualmente.
+- Selezionare kg o lb.
+- Inserire la data.
+- Aggiungere note.
+- Visualizzare lo storico.
+
+Grafico:
+
+- Peso nel tempo.
+- Media mobile.
+- Differenza rispetto al primo dato.
+- Trend.
+
+Evita di enfatizzare variazioni giornaliere insignificanti.
+
+---
+
+# 18. TRACKING DELL'ACQUA
+
+Implementa un sistema di idratazione.
+
+L'utente può aggiungere:
+
+- 250 ml.
+- 330 ml.
+- 500 ml.
+- 750 ml.
+- 1 litro.
+- Quantità personalizzata.
+
+Visualizza:
+
+- Acqua bevuta.
+- Obiettivo.
+- Percentuale raggiunta.
+
+Permetti di annullare o modificare un inserimento.
+
+---
+
+# 19. ALIMENTI PREFERITI E RECENTI
+
+Implementa:
+
+- Preferiti.
+- Alimenti recenti.
+- Alimenti più utilizzati.
+- Pasti abituali.
+- Ricette salvate.
+
+Permetti di aggiungere un alimento al diario direttamente dai preferiti.
+
+---
+
+# 20. RICETTE
+
+Implementa un sistema per creare ricette.
+
+L'utente può:
+
+- Creare una ricetta.
+- Aggiungere ingredienti.
+- Specificare la quantità di ogni ingrediente.
+- Specificare il numero di porzioni.
+- Inserire il peso finale.
+- Inserire il metodo di preparazione.
+- Aggiungere foto.
+- Aggiungere note.
+
+Calcola automaticamente:
+
+- Calorie totali.
+- Proteine totali.
+- Carboidrati totali.
+- Grassi totali.
+- Fibre.
+
+Calcola anche i valori per:
+
+- Ricetta completa.
+- Singola porzione.
+- 100 g.
+
+La ricetta deve essere utilizzabile direttamente per registrare un pasto.
+
+---
+
+# 21. INTELLIGENZA ARTIFICIALE
+
+Implementa un AI Nutrition Assistant.
+
+L'assistente deve poter rispondere a domande come:
+
+- "Quante proteine ho mangiato oggi?"
+- "Cosa mi manca per raggiungere il mio obiettivo?"
+- "Quali alimenti ho mangiato più spesso questa settimana?"
+- "Fammi un riepilogo della giornata."
+- "Come posso completare il mio pranzo?"
+- "Quali alimenti sono ricchi di proteine?"
+- "Confronta la mia giornata di oggi con quella di ieri."
+
+L'AI deve avere accesso ai dati nutrizionali effettivamente registrati.
+
+Non deve inventare dati.
+
+## Suggerimenti intelligenti
+
+Implementa suggerimenti contestuali, per esempio:
+
+- Hai registrato pochi alimenti oggi.
+- Il pranzo è stato particolarmente ricco di grassi.
+- Non hai ancora registrato acqua.
+- Hai raggiunto il tuo obiettivo proteico.
+- Ti manca ancora una parte del target giornaliero.
+
+Questi suggerimenti devono essere neutrali, non giudicanti.
+
+Evita messaggi come:
+
+- "Hai fallito."
+- "Hai mangiato troppo."
+- "Devi compensare."
+
+Utilizza un linguaggio positivo, neutrale e non ossessivo.
+
+---
+
+# 22. NOTIFICHE
+
+Implementa notifiche opzionali.
+
+Possibili notifiche:
+
+- Promemoria di registrare un pasto.
+- Promemoria di bere acqua.
+- Promemoria facoltativo di aggiornare il peso.
+- Riepilogo giornaliero.
+
+L'utente deve poter:
+
+- Attivare.
+- Disattivare.
+- Configurare orari.
+- Configurare la frequenza.
+
+Non inviare notifiche eccessive.
+
+---
+
+# 23. PERSONALIZZAZIONE
+
+Implementa una schermata Profilo.
+
+Permetti di modificare:
+
+- Nome.
+- Foto profilo.
+- Unità di misura.
+- Preferenze.
+- Obiettivi nutrizionali.
+- Tema.
+- Notifiche.
+- Lingua.
+
+Supporta:
+
+- Italiano.
+- Inglese.
+
+Predisponi il sistema per aggiungere altre lingue.
+
+---
+
+# 24. PRIVACY E SICUREZZA
+
+L'app deve trattare i dati nutrizionali come dati personali.
+
+Implementa:
+
+- Database sicuro.
+- Gestione delle API key tramite environment variables.
+- Nessuna API key hardcoded.
+- Validazione input.
+- Gestione delle immagini.
+- Limiti di upload.
+- Error handling.
+- Privacy by design.
+
+L'utente deve poter:
+
+- Esportare i propri dati.
+- Eliminare alimenti.
+- Eliminare pasti.
+- Eliminare lo storico.
+- Eliminare il proprio account, se implementato.
+- Eliminare le immagini.
+
+---
+
+# 25. EXPORT DATI
+
+Implementa esportazione dei dati.
+
+Formato:
+
+- CSV.
+- JSON.
+
+Esporta:
+
+- Diario alimentare.
+- Alimenti personalizzati.
+- Ricette.
+- Peso.
+- Acqua.
+- Obiettivi.
+- Statistiche.
+
+Permetti di scegliere un intervallo di date.
+
+---
+
+# 26. MODALITÀ OFFLINE
+
+L'app deve essere utilizzabile offline.
+
+Offline:
+
+- Visualizzazione diario.
+- Aggiunta manuale alimenti.
+- Registrazione pasti.
+- Modifica dati.
+- Visualizzazione statistiche locali.
+- Gestione preferiti.
+
+Online:
+
+- AI.
+- OCR avanzato se cloud.
+- Database alimentari esterni.
+- Sincronizzazione.
+- Backup.
+
+Gestisci correttamente gli errori di connessione.
+
+---
+
+# 27. DATABASE E STRUTTURA DEI DATI
+
+Progetta un database normalizzato.
+
+Entità suggerite:
+
+- User.
+- UserSettings.
+- NutritionGoals.
+- Food.
+- FoodNutrition.
+- FoodBarcode.
+- FoodImage.
+- Meal.
+- MealEntry.
+- Recipe.
+- RecipeIngredient.
+- WeightEntry.
+- WaterEntry.
+- DailySummary.
+- FavoriteFood.
+- RecentFood.
+
+Ogni alimento registrato deve mantenere una copia dei valori nutrizionali utilizzati al momento del consumo, così che modificare successivamente il database alimentare non alteri retroattivamente il diario.
+
+Gestisci:
+
+- Foreign keys.
+- Indici.
+- Migrazioni.
+- Timestamp.
+- Soft delete, se utile.
+- Integrità dei dati.
+
+---
+
+# 28. PERFORMANCE
+
+L'app deve essere veloce.
+
+Implementa:
+
+- Lazy loading.
+- Cache.
+- Ottimizzazione delle immagini.
+- Compressione delle immagini.
+- Query database efficienti.
+- Evita rendering inutili.
+- Debounce nella ricerca.
+- Skeleton loading.
+- Ottimizzazione dei grafici.
+
+La schermata Home deve aggiornarsi rapidamente quando vengono aggiunti alimenti.
+
+---
+
+# 29. GESTIONE ERRORI
+
+Implementa error handling per:
+
+- Fotocamera non disponibile.
+- Permessi negati.
+- OCR fallito.
+- AI non disponibile.
+- API timeout.
+- Internet assente.
+- Barcode non trovato.
+- Immagine troppo grande.
+- Database error.
+- Dati nutrizionali incompleti.
+
+Gli errori devono essere mostrati all'utente con messaggi comprensibili.
+
+Non mostrare stack trace o errori tecnici all'utente finale.
+
+---
+
+# 30. FUNZIONALITÀ EXTRA DA IMPLEMENTARE
+
+Se possibile, implementa anche:
+
+### Smart Meal Suggestions
+
+Suggerisci alimenti sulla base dei pasti abituali dell'utente.
+
+### Quick Add
+
+Permetti di registrare velocemente calorie e macros senza inserire un alimento dettagliato.
+
+### Meal Templates
+
+Pasti salvati e riutilizzabili.
+
+### Copy Previous Day
+
+Copia tutti o alcuni pasti del giorno precedente.
+
+### Meal Timing
+
+Registra orario di consumo.
+
+### Food Comparison
+
+Confronta due alimenti nutrizionalmente.
+
+### Nutrition Density
+
+Visualizza informazioni sulla densità nutrizionale degli alimenti.
+
+### Ingredient Analysis
+
+Analizza ingredienti e identifica:
+
+- Ingredienti principali.
+- Allergeni dichiarati.
+- Additivi presenti.
+- Informazioni rilevanti.
+
+Non formulare diagnosi né giudizi sanitari.
+
+### Smart Portion Adjustment
+
+Permetti di modificare la porzione utilizzando:
+
+- Grammi.
+- Millilitri.
+- Porzioni.
+- Unità.
+- Pezzi.
+- Cucchiai.
+- Cucchiaini.
+
+### Food Photo History
+
+Mantieni uno storico fotografico degli alimenti, se l'utente lo desidera.
+
+### Meal Rating
+
+L'utente può aggiungere:
+
+- Gradimento.
+- Note.
+- Fame prima del pasto.
+- Sazietà dopo il pasto.
+
+Queste informazioni devono essere opzionali.
+
+---
+
+# 31. ARCHITETTURA AI
+
+Non utilizzare una singola chiamata AI per tutto.
+
+Separa le funzioni:
+
+- Food Recognition.
+- Nutrition Label OCR.
+- Nutrition Parsing.
+- Portion Estimation.
+- Ingredient Recognition.
+- Meal Analysis.
+- Nutrition Assistant.
+
+Utilizza output strutturati JSON.
+
+Esempio:
+
+{
+  "food_name": "Pasta al pomodoro",
+  "estimated_weight_g": 300,
+  "confidence": 0.82,
+  "is_estimated": true,
+  "ingredients": [
+    {
+      "name": "Pasta",
+      "estimated_weight_g": 200
+    },
+    {
+      "name": "Pomodoro",
+      "estimated_weight_g": 90
+    },
+    {
+      "name": "Olio EVO",
+      "estimated_weight_g": 10
+    }
+  ],
+  "nutrition": {
+    "calories": 450,
+    "protein": 15,
+    "carbohydrates": 75,
+    "fat": 12,
+    "fiber": 5
+  }
+}
+
+Implementa:
+
+- Schema validation.
+- Retry.
+- Timeout.
+- Gestione JSON invalido.
+- Fallback.
+- Confidence score.
+
+La AI deve distinguere:
+
+- Valori letti direttamente da un'etichetta.
+- Valori recuperati da un database.
+- Valori calcolati.
+- Valori stimati dall'AI.
+
+Questa distinzione deve essere visibile all'utente.
+
+---
+
+# 32. API KEYS E PROVIDER AI
+
+Predisponi un sistema flessibile per diversi provider AI.
+
+Non legare tutta l'app a un singolo provider.
+
+Implementa un'interfaccia AI provider che permetta di cambiare provider in futuro.
+
+Configurazione tramite `.env`.
+
+Esempio:
+
+AI_PROVIDER=
+AI_API_KEY=
+AI_MODEL=
+OCR_PROVIDER=
+
+Non inserire API key reali nel codice.
+
+Se una funzione richiede un provider esterno:
+
+- Implementa l'integrazione.
+- Crea configurazione.
+- Gestisci provider non configurato.
+- Mostra un messaggio chiaro.
+- Non bloccare il resto dell'app.
+
+---
+
+# 33. TEST
+
+Implementa test.
+
+Test unitari per:
+
+- Calcolo calorie.
+- Calcolo macros.
+- Conversione porzioni.
+- Conversione grammi.
+- Calcolo ricette.
+- Calcolo obiettivi.
+- Totali giornalieri.
+
+Test di integrazione per:
+
+- Database.
+- Registrazione pasti.
+- Modifica alimenti.
+- Eliminazione.
+- OCR parsing.
+- Barcode.
+
+Test UI per le principali schermate.
+
+---
+
+# 34. STRUTTURA DEL PROGETTO
+
+Organizza il progetto in modo pulito.
+
+Non creare un singolo file enorme.
+
+Utilizza una struttura simile:
+
+src/
+  app/
+  components/
+    ui/
+    food/
+    meals/
+    nutrition/
+    charts/
+  features/
+    scanner/
+    diary/
+    dashboard/
+    progress/
+    recipes/
+    water/
+    weight/
+    ai/
+  database/
+    schema/
+    migrations/
+    repositories/
+  services/
+    ai/
+    ocr/
+    barcode/
+    nutrition/
+    external-food/
+  hooks/
+  stores/
+  utils/
+  types/
+  constants/
+  assets/
+
+Adatta la struttura alle tecnologie realmente utilizzate.
+
+Utilizza:
+
+- Separation of concerns.
+- Componenti riutilizzabili.
+- Repository pattern per il database.
+- Service layer.
+- TypeScript strict.
+- Naming coerente.
+
+---
+
+# 35. PRIORITÀ DI SVILUPPO
+
+Non implementare tutto superficialmente contemporaneamente.
+
+Procedi in milestone.
+
+## MILESTONE 1 – CORE APP
+
+Implementa:
+
+- Setup progetto.
+- Navigazione.
+- Design system.
+- Dashboard.
+- Database.
+- Diario.
+- Inserimento manuale alimenti.
+- Calcolo macros.
+- Obiettivi.
+- Persistenza.
+
+L'app deve essere già utilizzabile.
+
+## MILESTONE 2 – FOOD SCANNER
+
+Implementa:
+
+- Fotocamera.
+- Foto alimento.
+- Foto etichetta.
+- OCR.
+- AI Vision.
+- Parsing nutrizionale.
+- Schermata di conferma.
+- Salvataggio nel diario.
+
+## MILESTONE 3 – DATABASE ALIMENTARE
+
+Implementa:
+
+- Ricerca.
+- Open Food Facts.
+- Barcode.
+- Cache.
+- Preferiti.
+- Recenti.
+
+## MILESTONE 4 – PROGRESSI
+
+Implementa:
+
+- Grafici.
+- Statistiche.
+- Peso.
+- Acqua.
+- Trend.
+
+## MILESTONE 5 – AI ASSISTANT
+
+Implementa:
+
+- Analisi giornaliera.
+- Chat nutrizionale.
+- Suggerimenti.
+- Analisi dei pasti.
+
+## MILESTONE 6 – ADVANCED FEATURES
+
+Implementa:
+
+- Ricette.
+- Pasti salvati.
+- Export.
+- Notifiche.
+- Sincronizzazione.
+- Account.
+
+---
+
+# 36. REGOLE IMPORTANTI PER CLAUDE CODE
+
+- Non limitarti a descrivere ciò che dovresti fare: implementalo.
+- Non creare placeholder per funzionalità che puoi implementare realmente.
+- Non simulare API response.
+- Non usare dati finti per far sembrare funzionale una feature.
+- Se una funzione necessita di API key, implementa completamente il sistema e documenta la configurazione necessaria.
+- Non lasciare TODO inutili.
+- Non lasciare pulsanti non funzionanti.
+- Non creare schermate statiche.
+- Ogni componente deve avere uno scopo.
+- Mantieni il codice pulito.
+- Usa TypeScript.
+- Evita duplicazioni.
+- Implementa error handling.
+- Mantieni una UI coerente.
+- Testa le funzionalità principali.
+- Controlla il progetto dopo ogni milestone.
+- Risolvi gli errori prima di procedere.
+- Non sacrificare la qualità del design per la velocità.
+
+Se una funzionalità è troppo complessa per essere implementata subito, costruisci un'architettura che permetta di aggiungerla successivamente, ma non fingere che sia già funzionante.
+
+---
+
+# 37. README
+
+Alla fine crea un README completo che contenga:
+
+- Descrizione progetto.
+- Funzionalità.
+- Stack tecnologico.
+- Installazione.
+- Configurazione.
+- Variabili d'ambiente.
+- Configurazione AI.
+- Configurazione OCR.
+- Database.
+- Come avviare l'app.
+- Come eseguire i test.
+- Architettura.
+- Roadmap.
+
+---
+
+# 38. RISULTATO FINALE
+
+Voglio un'applicazione che sembri e funzioni come un vero prodotto.
+
+L'utente deve poter aprire l'app, fotografare un alimento o una tabella nutrizionale, verificarne i valori, aggiungerlo al pranzo o alla cena e vedere immediatamente come cambia il totale calorico e nutrizionale della giornata.
+
+La priorità assoluta è:
+
+1. UX eccellente.
+2. Scanner alimentare realmente funzionante.
+3. Riconoscimento affidabile delle tabelle nutrizionali.
+4. Calcolo preciso delle quantità.
+5. Diario alimentare.
+6. Tracking macros e calorie.
+7. Database persistente.
+8. Performance.
+9. Design premium.
+10. Architettura facilmente espandibile.
+
+Inizia analizzando il progetto attuale. Poi definisci brevemente l'architettura e le milestone, e procedi direttamente con lo sviluppo della prima milestone.
+
+Non fermarti dopo aver creato la struttura del progetto o la schermata iniziale. Continua a implementare concretamente le funzionalità, verifica il codice e assicurati che l'app possa essere avviata e utilizzata.

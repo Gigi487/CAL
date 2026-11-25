@@ -1,0 +1,1168 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T12:35:41.116Z",
+  "title": "Design System: Cal",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Aubergine Night",
+        "canonical": "#141017",
+        "oklch": "oklch(18.1% 0.015 310.5)",
+        "tonalRamp": [
+          "#0C0B0C",
+          "#262428",
+          "#444047",
+          "#645F68",
+          "#858089",
+          "#A8A3AB",
+          "#CBC7CE",
+          "#EFEEF0"
+        ]
+      },
+      "surface-1": {
+        "role": "neutral",
+        "displayName": "Aubergine Shelf",
+        "canonical": "#1C1720",
+        "oklch": "oklch(21.5% 0.019 309.9)",
+        "tonalRamp": [
+          "#0C0B0D",
+          "#272429",
+          "#454049",
+          "#645E69",
+          "#867F8B",
+          "#A8A2AD",
+          "#CBC7CF",
+          "#EFEEF1"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Raised Aubergine",
+        "canonical": "#26202B",
+        "oklch": "oklch(25.5% 0.022 309.4)",
+        "tonalRamp": [
+          "#0C0B0D",
+          "#27232A",
+          "#453F4A",
+          "#655E6B",
+          "#867F8C",
+          "#A8A2AE",
+          "#CCC7D0",
+          "#EFEDF1"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Top Aubergine",
+        "canonical": "#302935",
+        "oklch": "oklch(29.4% 0.023 311.1)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#27232A",
+          "#453F4A",
+          "#655E6B",
+          "#877F8D",
+          "#A9A2AF",
+          "#CCC7D0",
+          "#F0EDF1"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Aubergine Rule",
+        "canonical": "#3A3240",
+        "oklch": "oklch(33.1% 0.027 310.6)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#27232B",
+          "#463F4B",
+          "#665D6C",
+          "#877E8E",
+          "#A9A1B0",
+          "#CCC6D1",
+          "#F0EDF2"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Faint Rule",
+        "canonical": "#241E28",
+        "oklch": "oklch(24.6% 0.021 311.7)",
+        "tonalRamp": [
+          "#0C0B0D",
+          "#272329",
+          "#453F49",
+          "#655E6A",
+          "#867F8B",
+          "#A9A2AD",
+          "#CCC7CF",
+          "#EFEDF1"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Mozzarella Ink",
+        "canonical": "#F4EFE7",
+        "oklch": "oklch(95.4% 0.012 79.8)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#272521",
+          "#45413C",
+          "#65615A",
+          "#86827B",
+          "#A8A49E",
+          "#CCC9C4",
+          "#EFEEEC"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Lilac Ash",
+        "canonical": "#B9AFBD",
+        "oklch": "oklch(76.7% 0.023 316.4)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#28232A",
+          "#463F49",
+          "#665E6A",
+          "#887E8B",
+          "#AAA2AD",
+          "#CDC7CF",
+          "#F0EDF1"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Dusk Ash",
+        "canonical": "#978C9C",
+        "oklch": "oklch(65.5% 0.027 315.4)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#28232A",
+          "#473E4A",
+          "#675D6C",
+          "#887E8D",
+          "#ABA1AF",
+          "#CDC6D0",
+          "#F0EDF2"
+        ]
+      },
+      "semola": {
+        "role": "primary",
+        "displayName": "Semola Gold",
+        "canonical": "#E9B949",
+        "oklch": "oklch(80.9% 0.138 85.2)",
+        "tonalRamp": [
+          "#120A00",
+          "#312301",
+          "#543E02",
+          "#7B5C00",
+          "#A27C18",
+          "#C79F44",
+          "#E2C68B",
+          "#F9EDD5"
+        ]
+      },
+      "semola-text": {
+        "role": "primary",
+        "displayName": "Semola Text",
+        "canonical": "#E9B949",
+        "oklch": "oklch(80.9% 0.138 85.2)",
+        "tonalRamp": [
+          "#120A00",
+          "#312301",
+          "#543E02",
+          "#7B5C00",
+          "#A27C18",
+          "#C79F44",
+          "#E2C68B",
+          "#F9EDD5"
+        ]
+      },
+      "olio": {
+        "role": "secondary",
+        "displayName": "Olio Green",
+        "canonical": "#9DB24C",
+        "oklch": "oklch(72.6% 0.130 119.5)",
+        "tonalRamp": [
+          "#0A0D01",
+          "#222900",
+          "#3D4800",
+          "#5A6A0D",
+          "#7A8D24",
+          "#9DAF5B",
+          "#C3D198",
+          "#EBF2DA"
+        ]
+      },
+      "bresaola": {
+        "role": "secondary",
+        "displayName": "Bresaola Rose",
+        "canonical": "#E0677C",
+        "oklch": "oklch(66.5% 0.152 11.4)",
+        "tonalRamp": [
+          "#180407",
+          "#470A1A",
+          "#771730",
+          "#A4324B",
+          "#CB566B",
+          "#EA8190",
+          "#FEB1BA",
+          "#FFE8EA"
+        ]
+      },
+      "acqua": {
+        "role": "secondary",
+        "displayName": "Acqua Blue",
+        "canonical": "#6BB8E8",
+        "oklch": "oklch(75.2% 0.103 237.6)",
+        "tonalRamp": [
+          "#020D15",
+          "#01283D",
+          "#034768",
+          "#146894",
+          "#3E8BB8",
+          "#6EADD6",
+          "#A4D0ED",
+          "#DFF2FE"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "Aubergine on Gold",
+        "canonical": "#141017",
+        "oklch": "oklch(18.1% 0.015 310.5)",
+        "tonalRamp": [
+          "#0C0B0C",
+          "#262428",
+          "#444047",
+          "#645F68",
+          "#858089",
+          "#A8A3AB",
+          "#CBC7CE",
+          "#EFEEF0"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Semola Wash",
+        "canonical": "#3A3022",
+        "oklch": "oklch(31.6% 0.028 75.8)",
+        "tonalRamp": [
+          "#0D0B08",
+          "#2A241C",
+          "#494034",
+          "#6A5F50",
+          "#8C8071",
+          "#AEA395",
+          "#CFC8BE",
+          "#F1EEE9"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Paprika",
+        "canonical": "#FF7A59",
+        "oklch": "oklch(72.9% 0.170 35.1)",
+        "tonalRamp": [
+          "#190402",
+          "#480B00",
+          "#761F07",
+          "#AB2E09",
+          "#D35435",
+          "#F18064",
+          "#FCB5A3",
+          "#FFE9E3"
+        ]
+      },
+      "error-soft": {
+        "role": "tertiary",
+        "displayName": "Paprika Wash",
+        "canonical": "#3D1F1A",
+        "oklch": "oklch(27.9% 0.048 30.4)",
+        "tonalRamp": [
+          "#100908",
+          "#32201D",
+          "#563A35",
+          "#7A5751",
+          "#9D7872",
+          "#BD9C96",
+          "#DBC3BE",
+          "#F6ECEA"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Apricot",
+        "canonical": "#F0A04B",
+        "oklch": "oklch(77.0% 0.138 64.7)",
+        "tonalRamp": [
+          "#150800",
+          "#391D00",
+          "#5F3705",
+          "#8B5205",
+          "#B96E05",
+          "#D89550",
+          "#EFBF91",
+          "#FEEBD9"
+        ]
+      },
+      "warning-soft": {
+        "role": "tertiary",
+        "displayName": "Apricot Wash",
+        "canonical": "#3A2A18",
+        "oklch": "oklch(29.9% 0.038 68.8)",
+        "tonalRamp": [
+          "#0E0A07",
+          "#2C2319",
+          "#4E3F2F",
+          "#6F5E4B",
+          "#917F6B",
+          "#B3A290",
+          "#D3C7BA",
+          "#F3EDE8"
+        ]
+      },
+      "plate-bg": {
+        "role": "neutral",
+        "displayName": "Mozzarella Plate",
+        "canonical": "#F4EFE7",
+        "oklch": "oklch(95.4% 0.012 79.8)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#272521",
+          "#45413C",
+          "#65615A",
+          "#86827B",
+          "#A8A49E",
+          "#CCC9C4",
+          "#EFEEEC"
+        ]
+      },
+      "plate-ink": {
+        "role": "neutral",
+        "displayName": "Plate Ink",
+        "canonical": "#141017",
+        "oklch": "oklch(18.1% 0.015 310.5)",
+        "tonalRamp": [
+          "#0C0B0C",
+          "#262428",
+          "#444047",
+          "#645F68",
+          "#858089",
+          "#A8A3AB",
+          "#CBC7CE",
+          "#EFEEF0"
+        ]
+      },
+      "plate-ink-2": {
+        "role": "neutral",
+        "displayName": "Plate Secondary Ink",
+        "canonical": "#5C5161",
+        "oklch": "oklch(45.2% 0.029 315.3)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#28232B",
+          "#473E4B",
+          "#685D6D",
+          "#897D8E",
+          "#ABA1B0",
+          "#CEC6D1",
+          "#F0EDF2"
+        ]
+      },
+      "plate-line": {
+        "role": "neutral",
+        "displayName": "Plate Rule",
+        "canonical": "#DDD3C8",
+        "oklch": "oklch(87.2% 0.019 70.2)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#29241F",
+          "#484139",
+          "#686056",
+          "#8A8177",
+          "#ACA49B",
+          "#CEC8C2",
+          "#F0EEEB"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Night Scrim",
+        "canonical": "rgba(8,6,10,0.62)"
+      },
+      "nav-bar": {
+        "role": "neutral",
+        "displayName": "Navigation Shelf",
+        "canonical": "#1C1720",
+        "oklch": "oklch(21.5% 0.019 309.9)",
+        "tonalRamp": [
+          "#0C0B0D",
+          "#272429",
+          "#454049",
+          "#645E69",
+          "#867F8B",
+          "#A8A2AD",
+          "#CBC7CF",
+          "#EFEEF1"
+        ]
+      },
+      "nav-indicator": {
+        "role": "primary",
+        "displayName": "Navigation Indicator",
+        "canonical": "#3A3022",
+        "oklch": "oklch(31.6% 0.028 75.8)",
+        "tonalRamp": [
+          "#0D0B08",
+          "#2A241C",
+          "#494034",
+          "#6A5F50",
+          "#8C8071",
+          "#AEA395",
+          "#CFC8BE",
+          "#F1EEE9"
+        ]
+      },
+      "skeleton-highlight": {
+        "role": "neutral",
+        "displayName": "Loading Shelf",
+        "canonical": "#2E2733",
+        "oklch": "oklch(28.6% 0.024 311.1)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#27232A",
+          "#453F4A",
+          "#655E6B",
+          "#877F8D",
+          "#A9A2AF",
+          "#CCC7D0",
+          "#F0EDF1"
+        ]
+      },
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Flour Paper (light theme)",
+        "canonical": "#F6F1EA",
+        "oklch": "oklch(96.0% 0.011 76.6)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#272522",
+          "#45413D",
+          "#65615B",
+          "#86827B",
+          "#A8A49F",
+          "#CBC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "surface-1-light": {
+        "role": "neutral",
+        "displayName": "Cream Shelf (light theme)",
+        "canonical": "#FFFDF9",
+        "oklch": "oklch(99.4% 0.006 84.6)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262523",
+          "#43423F",
+          "#63615E",
+          "#84827F",
+          "#A6A5A2",
+          "#CAC9C7",
+          "#EFEEED"
+        ]
+      },
+      "surface-2-light": {
+        "role": "neutral",
+        "displayName": "Linen (light theme)",
+        "canonical": "#EEE7DE",
+        "oklch": "oklch(93.1% 0.014 74.4)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#282421",
+          "#46413B",
+          "#666059",
+          "#878179",
+          "#AAA49D",
+          "#CCC8C3",
+          "#F0EEEC"
+        ]
+      },
+      "surface-3-light": {
+        "role": "neutral",
+        "displayName": "Parchment (light theme)",
+        "canonical": "#E4DBD0",
+        "oklch": "oklch(89.6% 0.018 73.1)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#28241F",
+          "#474139",
+          "#676056",
+          "#898177",
+          "#ABA49B",
+          "#CDC8C2",
+          "#F0EEEB"
+        ]
+      },
+      "line-light": {
+        "role": "neutral",
+        "displayName": "Oat Rule (light theme)",
+        "canonical": "#D8CEC2",
+        "oklch": "oklch(85.6% 0.020 72.5)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#29241F",
+          "#484138",
+          "#686055",
+          "#8A8176",
+          "#ACA49A",
+          "#CEC8C1",
+          "#F0EEEB"
+        ]
+      },
+      "line-soft-light": {
+        "role": "neutral",
+        "displayName": "Faint Oat Rule (light theme)",
+        "canonical": "#E9E1D7",
+        "oklch": "oklch(91.3% 0.016 73.7)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#282420",
+          "#47413A",
+          "#676058",
+          "#888178",
+          "#AAA49C",
+          "#CDC8C2",
+          "#F0EEEB"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Aubergine Ink (light theme)",
+        "canonical": "#1C1620",
+        "oklch": "oklch(21.2% 0.021 311.6)",
+        "tonalRamp": [
+          "#0C0B0D",
+          "#27232A",
+          "#453F49",
+          "#655E6A",
+          "#867F8C",
+          "#A9A2AE",
+          "#CCC7CF",
+          "#F0EDF1"
+        ]
+      },
+      "ink-2-light": {
+        "role": "neutral",
+        "displayName": "Plum Ash (light theme)",
+        "canonical": "#574D5C",
+        "oklch": "oklch(43.6% 0.027 314.5)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#28232B",
+          "#473E4B",
+          "#675D6C",
+          "#887E8E",
+          "#ABA1AF",
+          "#CDC6D1",
+          "#F0EDF2"
+        ]
+      },
+      "ink-3-light": {
+        "role": "neutral",
+        "displayName": "Plum Dust (light theme)",
+        "canonical": "#6E6473",
+        "oklch": "oklch(51.8% 0.026 314.6)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#28232A",
+          "#463F4A",
+          "#675D6C",
+          "#887E8D",
+          "#AAA1AF",
+          "#CDC6D0",
+          "#F0EDF2"
+        ]
+      },
+      "semola-light": {
+        "role": "primary",
+        "displayName": "Semola Gold (light theme)",
+        "canonical": "#E0A62E",
+        "oklch": "oklch(76.1% 0.144 80.6)",
+        "tonalRamp": [
+          "#130900",
+          "#332100",
+          "#563D07",
+          "#7E5A0A",
+          "#A8790D",
+          "#CD9C3F",
+          "#E6C488",
+          "#FBEDD4"
+        ]
+      },
+      "semola-text-light": {
+        "role": "primary",
+        "displayName": "Toasted Semola (light theme)",
+        "canonical": "#8A5F0B",
+        "oklch": "oklch(51.8% 0.105 76.7)",
+        "tonalRamp": [
+          "#110901",
+          "#342101",
+          "#593B03",
+          "#825800",
+          "#A57932",
+          "#C59E63",
+          "#E1C49C",
+          "#F9EDDC"
+        ]
+      },
+      "olio-light": {
+        "role": "secondary",
+        "displayName": "Olio Green (light theme)",
+        "canonical": "#7E9A2C",
+        "oklch": "oklch(64.3% 0.138 122.8)",
+        "tonalRamp": [
+          "#090D01",
+          "#1F2A00",
+          "#3A4906",
+          "#556B08",
+          "#748F20",
+          "#97B15A",
+          "#BFD297",
+          "#EAF3DA"
+        ]
+      },
+      "bresaola-light": {
+        "role": "secondary",
+        "displayName": "Bresaola Rose (light theme)",
+        "canonical": "#D2566F",
+        "oklch": "oklch(61.9% 0.157 10.5)",
+        "tonalRamp": [
+          "#180407",
+          "#48071A",
+          "#781331",
+          "#A62F4C",
+          "#CD536C",
+          "#EC7F91",
+          "#FCB2BC",
+          "#FEE8EB"
+        ]
+      },
+      "acqua-light": {
+        "role": "secondary",
+        "displayName": "Acqua Blue (light theme)",
+        "canonical": "#3D93CC",
+        "oklch": "oklch(63.6% 0.119 241.3)",
+        "tonalRamp": [
+          "#020C16",
+          "#012840",
+          "#02466C",
+          "#126799",
+          "#358AC1",
+          "#68ADDF",
+          "#A0D0F4",
+          "#E0F1FF"
+        ]
+      },
+      "on-accent-light": {
+        "role": "primary",
+        "displayName": "Aubergine on Gold (light theme)",
+        "canonical": "#1C1620",
+        "oklch": "oklch(21.2% 0.021 311.6)",
+        "tonalRamp": [
+          "#0C0B0D",
+          "#27232A",
+          "#453F49",
+          "#655E6A",
+          "#867F8C",
+          "#A9A2AE",
+          "#CCC7CF",
+          "#F0EDF1"
+        ]
+      },
+      "accent-soft-light": {
+        "role": "primary",
+        "displayName": "Semola Cream (light theme)",
+        "canonical": "#F5E4BC",
+        "oklch": "oklch(92.3% 0.055 87.7)",
+        "tonalRamp": [
+          "#0E0B05",
+          "#2C2411",
+          "#4D4123",
+          "#6E603C",
+          "#90815D",
+          "#B2A484",
+          "#D2C8B1",
+          "#F2EEE4"
+        ]
+      },
+      "error-light": {
+        "role": "tertiary",
+        "displayName": "Paprika (light theme)",
+        "canonical": "#C2412A",
+        "oklch": "oklch(55.5% 0.169 32.4)",
+        "tonalRamp": [
+          "#1A0402",
+          "#4B0600",
+          "#7A1806",
+          "#AB2D16",
+          "#D3533C",
+          "#F28069",
+          "#FDB5A5",
+          "#FEE9E5"
+        ]
+      },
+      "error-soft-light": {
+        "role": "tertiary",
+        "displayName": "Paprika Wash (light theme)",
+        "canonical": "#F8DED6",
+        "oklch": "oklch(92.0% 0.031 37.8)",
+        "tonalRamp": [
+          "#0E0A09",
+          "#2D221F",
+          "#4F3D38",
+          "#715C55",
+          "#937C75",
+          "#B5A099",
+          "#D5C5C1",
+          "#F3EDEB"
+        ]
+      },
+      "warning-light": {
+        "role": "tertiary",
+        "displayName": "Apricot (light theme)",
+        "canonical": "#A85E0C",
+        "oklch": "oklch(55.6% 0.127 59.7)",
+        "tonalRamp": [
+          "#150801",
+          "#3A1C01",
+          "#633503",
+          "#904E00",
+          "#B86E27",
+          "#D7945C",
+          "#EFBE98",
+          "#FEEADB"
+        ]
+      },
+      "warning-soft-light": {
+        "role": "tertiary",
+        "displayName": "Apricot Wash (light theme)",
+        "canonical": "#F7E3C9",
+        "oklch": "oklch(92.5% 0.041 74.5)",
+        "tonalRamp": [
+          "#0E0B07",
+          "#2C2318",
+          "#4D3F2D",
+          "#6F5E48",
+          "#917F68",
+          "#B2A28D",
+          "#D3C7B8",
+          "#F3EEE7"
+        ]
+      },
+      "plate-bg-light": {
+        "role": "neutral",
+        "displayName": "Aubergine Plate (light theme)",
+        "canonical": "#1C1620",
+        "oklch": "oklch(21.2% 0.021 311.6)",
+        "tonalRamp": [
+          "#0C0B0D",
+          "#27232A",
+          "#453F49",
+          "#655E6A",
+          "#867F8C",
+          "#A9A2AE",
+          "#CCC7CF",
+          "#F0EDF1"
+        ]
+      },
+      "plate-ink-light": {
+        "role": "neutral",
+        "displayName": "Plate Ink (light theme)",
+        "canonical": "#F6F1EA",
+        "oklch": "oklch(96.0% 0.011 76.6)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#272522",
+          "#45413D",
+          "#65615B",
+          "#86827B",
+          "#A8A49F",
+          "#CBC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "plate-ink-2-light": {
+        "role": "neutral",
+        "displayName": "Plate Secondary Ink (light theme)",
+        "canonical": "#B9AFBD",
+        "oklch": "oklch(76.7% 0.023 316.4)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#28232A",
+          "#463F49",
+          "#665E6A",
+          "#887E8B",
+          "#AAA2AD",
+          "#CDC7CF",
+          "#F0EDF1"
+        ]
+      },
+      "plate-line-light": {
+        "role": "neutral",
+        "displayName": "Plate Rule (light theme)",
+        "canonical": "#3A3240",
+        "oklch": "oklch(33.1% 0.027 310.6)",
+        "tonalRamp": [
+          "#0C0A0D",
+          "#27232B",
+          "#463F4B",
+          "#665D6C",
+          "#877E8E",
+          "#A9A1B0",
+          "#CCC6D1",
+          "#F0EDF2"
+        ]
+      },
+      "scrim-light": {
+        "role": "neutral",
+        "displayName": "Day Scrim (light theme)",
+        "canonical": "rgba(28,22,32,0.45)"
+      },
+      "nav-bar-light": {
+        "role": "neutral",
+        "displayName": "Navigation Shelf (light theme)",
+        "canonical": "#FFFDF9",
+        "oklch": "oklch(99.4% 0.006 84.6)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262523",
+          "#43423F",
+          "#63615E",
+          "#84827F",
+          "#A6A5A2",
+          "#CAC9C7",
+          "#EFEEED"
+        ]
+      },
+      "nav-indicator-light": {
+        "role": "primary",
+        "displayName": "Navigation Indicator (light theme)",
+        "canonical": "#F5E4BC",
+        "oklch": "oklch(92.3% 0.055 87.7)",
+        "tonalRamp": [
+          "#0E0B05",
+          "#2C2411",
+          "#4D4123",
+          "#6E603C",
+          "#90815D",
+          "#B2A484",
+          "#D2C8B1",
+          "#F2EEE4"
+        ]
+      },
+      "skeleton-highlight-light": {
+        "role": "neutral",
+        "displayName": "Loading Shelf (light theme)",
+        "canonical": "#F6F0E8",
+        "oklch": "oklch(95.8% 0.012 75.4)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#272521",
+          "#45413C",
+          "#65605A",
+          "#87817A",
+          "#A9A49E",
+          "#CCC8C4",
+          "#F0EEEC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The plate figure only (Home, Acqua, Peso); holds its size at large font scales."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "The kcal total on meal and food detail screens."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen titles and the Home greeting."
+      },
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "Section titles, sheet and dialog titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Top app bar title, meal kcal figure, empty-state title, large button label."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and field input."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Row titles, macro names, table values, medium button labels."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Subtitles, secondary row lines, notices, snackbar."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, segmented buttons, text actions, field labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Navigation labels, units, grid cell names, legends; the type floor."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Exits: scrim fade-out, snackbar fade-down."
+      },
+      {
+        "name": "duration-base",
+        "value": "200ms",
+        "purpose": "Navigation indicator, sheet exit, scrim fade-in, snackbar fade-up."
+      },
+      {
+        "name": "duration-slow",
+        "value": "250ms",
+        "purpose": "Upper bound for state transitions."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "The one easing curve for timed state changes."
+      },
+      {
+        "name": "spring-pour",
+        "value": "spring(damping 17, stiffness 150, mass 1)",
+        "purpose": "The jar pour: new layers settle with one soft overshoot. The only authored moment."
+      },
+      {
+        "name": "spring-press",
+        "value": "spring(damping 22, stiffness 420, mass 0.6)",
+        "purpose": "Press scale on every pressable: 0.97 default, 0.94 navigation items, 0.92 icon buttons and avatar."
+      },
+      {
+        "name": "spring-sheet",
+        "value": "spring(damping 26, stiffness 260, mass 0.9)",
+        "purpose": "Bottom sheet entrance and snap-back after a short drag."
+      },
+      {
+        "name": "count-up",
+        "value": "260ms cubic ease-out",
+        "purpose": "The plate figure counting to its new value."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "900ms opacity 0.55 to 1, alternating",
+        "purpose": "Loading blocks."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "With Rimuovi animazioni on, springs and timings run at zero duration: fades or hard cuts only."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-phone",
+        "value": "340dp",
+        "purpose": "Below this width quick actions regroup two by two."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Filled Button",
+      "kind": "button",
+      "refersTo": "button-filled",
+      "description": "The one semola action of a region, usually the footer action; pill, 48 dp (56 dp large).",
+      "html": "<div class=\"ds-btnf-stage\"><button class=\"ds-btnf\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg><span>Aggiungi al diario</span></button></div>",
+      "css": ".ds-btnf-stage { background: #141017; padding: 16px; } .ds-btnf { font-family: Archivo, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; height: 48px; min-width: 64px; padding: 0 22px; border: none; border-radius: 999px; background: #E9B949; color: #141017; font-size: 15px; line-height: 20px; font-weight: 600; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms; } .ds-btnf:hover { background: #EDC463; } .ds-btnf:active { transform: scale(0.97); } .ds-btnf:focus-visible { outline: 2px solid #F4EFE7; outline-offset: 2px; } .ds-btnf:disabled { opacity: 0.45; }"
+    },
+    {
+      "name": "Tonal Button",
+      "kind": "button",
+      "refersTo": "button-tonal",
+      "description": "Secondary action on a raised aubergine tone; empty-state actions.",
+      "html": "<div class=\"ds-btnt-stage\"><button class=\"ds-btnt\">Scegli dalla galleria</button></div>",
+      "css": ".ds-btnt-stage { background: #141017; padding: 16px; } .ds-btnt { font-family: Archivo, system-ui, sans-serif; height: 48px; min-width: 64px; padding: 0 22px; border: none; border-radius: 999px; background: #26202B; color: #F4EFE7; font-size: 15px; line-height: 20px; font-weight: 600; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms; } .ds-btnt:hover { background: #302935; } .ds-btnt:active { transform: scale(0.97); } .ds-btnt:focus-visible { outline: 2px solid #E9B949; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Transparent pill with a 1 dp rule outline and a semola label; the \"Aggiungi\" pill on empty meals uses the same form.",
+      "html": "<div class=\"ds-btno-stage\"><button class=\"ds-btno\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg><span>Aggiungi</span></button></div>",
+      "css": ".ds-btno-stage { background: #141017; padding: 16px; } .ds-btno { font-family: Archivo, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 22px; border: 1px solid #3A3240; border-radius: 999px; background: transparent; color: #E9B949; font-size: 15px; line-height: 20px; font-weight: 600; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms; } .ds-btno:hover { background: rgba(244,239,231,0.06); } .ds-btno:active { transform: scale(0.97); background: rgba(244,239,231,0.10); } .ds-btno:focus-visible { outline: 2px solid #E9B949; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outlined Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Material outlined field on the shelf tone; label above, 2 dp semola border on focus, apricot when flagged, paprika on error.",
+      "html": "<div class=\"ds-field-stage\"><label class=\"ds-field\"><span class=\"ds-field-label\">Quantità</span><span class=\"ds-field-box\"><input class=\"ds-field-input\" value=\"12,5\" inputmode=\"decimal\"/><span class=\"ds-field-suffix\">g</span></span><span class=\"ds-field-help\">Accetta 12,5 e 12.5</span></label></div>",
+      "css": ".ds-field-stage { background: #141017; padding: 16px; } .ds-field { font-family: Archivo, system-ui, sans-serif; display: flex; flex-direction: column; max-width: 320px; } .ds-field-label { font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 0.1px; color: #B9AFBD; margin-bottom: 6px; } .ds-field-box { display: flex; align-items: center; min-height: 52px; padding: 0 14px; background: #1C1720; border: 1px solid #3A3240; border-radius: 12px; transition: border-color 150ms; } .ds-field-box:hover { border-color: #4A4152; } .ds-field-box:focus-within { border: 2px solid #E9B949; padding: 0 13px; } .ds-field-input { font-family: Archivo, system-ui, sans-serif; flex: 1; min-height: 48px; border: none; outline: none; background: transparent; color: #F4EFE7; font-size: 15px; line-height: 21px; font-variant-numeric: tabular-nums; caret-color: #E9B949; } .ds-field-input::selection { background: rgba(233,185,73,0.35); } .ds-field-suffix { margin-left: 8px; color: #B9AFBD; font-size: 15px; } .ds-field-help { margin-top: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: #B9AFBD; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Squared 8 dp chips, 34 dp tall in a 48 dp row; selected fills semola wash with a check; series chips carry a macro swatch.",
+      "html": "<div class=\"ds-chip-stage\"><button class=\"ds-chip ds-chip-on\" aria-pressed=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg><i class=\"ds-chip-dot\" style=\"background:#E9B949\"></i><span>Calorie</span></button><button class=\"ds-chip\" aria-pressed=\"false\"><i class=\"ds-chip-dot\" style=\"background:#E0677C\"></i><span>Proteine</span></button><button class=\"ds-chip\" aria-pressed=\"false\"><span>30 giorni</span></button></div>",
+      "css": ".ds-chip-stage { background: #141017; padding: 7px 16px; display: flex; gap: 8px; flex-wrap: wrap; } .ds-chip { font-family: Archivo, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px; height: 34px; margin: 7px 0; padding: 0 12px; border: 1px solid #3A3240; border-radius: 8px; background: transparent; color: #F4EFE7; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 0.1px; cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-chip:hover { background: rgba(244,239,231,0.06); } .ds-chip:focus-visible { outline: 2px solid #E9B949; outline-offset: 2px; } .ds-chip-on { background: #3A3022; border-color: #3A3022; color: #E9B949; } .ds-chip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Five-destination Material bar; semola wash indicator on the active tab, Scanner drawn as a filled semola pill that opens the camera.",
+      "html": "<nav class=\"ds-nav\" role=\"tablist\"><a class=\"ds-nav-item ds-nav-active\" role=\"tab\" aria-selected=\"true\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg></span><span>Home</span></a><a class=\"ds-nav-item\" role=\"tab\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/></svg></span><span>Diario</span></a><a class=\"ds-nav-item ds-nav-scan\" role=\"tab\"><span class=\"ds-nav-scanpill\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg></span><span>Scanner</span></a><a class=\"ds-nav-item\" role=\"tab\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg></span><span>Progressi</span></a><a class=\"ds-nav-item\" role=\"tab\"><span class=\"ds-nav-pill\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg></span><span>Profilo</span></a></nav>",
+      "css": ".ds-nav { font-family: Archivo, system-ui, sans-serif; display: flex; height: 80px; max-width: 412px; background: #1C1720; border-top: 1px solid #241E28; } .ds-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 0 12px; color: #B9AFBD; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.1px; cursor: pointer; text-decoration: none; } .ds-nav-pill { width: 64px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 999px; transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1); } .ds-nav-item:hover .ds-nav-pill { background: rgba(244,239,231,0.06); } .ds-nav-item:active { transform: scale(0.94); } .ds-nav-item:focus-visible { outline: 2px solid #E9B949; outline-offset: -2px; } .ds-nav-active { color: #F4EFE7; } .ds-nav-active .ds-nav-pill, .ds-nav-active:hover .ds-nav-pill { background: #3A3022; } .ds-nav-scan { color: #F4EFE7; } .ds-nav-scanpill { width: 64px; height: 44px; margin: -9px 0 -3px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #E9B949; color: #141017; } .ds-nav-scan:hover .ds-nav-scanpill { background: #EDC463; }"
+    },
+    {
+      "name": "Remaining Plate",
+      "kind": "card",
+      "refersTo": "remaining-plate",
+      "description": "The one inverted plate per screen: the figure that matters at 64 sp, its label, and a ruled footer with consumed / goal and percent.",
+      "html": "<div class=\"ds-plate-stage\"><div class=\"ds-plate\"><div><div class=\"ds-plate-fig\">1.500</div><div class=\"ds-plate-label\">kcal rimanenti</div></div><div class=\"ds-plate-foot\"><span class=\"ds-plate-totals\"><b>900</b> / 2.400 kcal</span><b class=\"ds-plate-pct\">38%</b></div></div></div>",
+      "css": ".ds-plate-stage { background: #141017; padding: 16px; } .ds-plate { font-family: Archivo, system-ui, sans-serif; width: 240px; height: 206px; box-sizing: border-box; padding: 18px 18px 14px; display: flex; flex-direction: column; justify-content: space-between; background: #F4EFE7; color: #141017; border-radius: 20px; } .ds-plate-fig { font-size: 64px; line-height: 64px; font-weight: 800; letter-spacing: -2.4px; font-variant-numeric: tabular-nums; } .ds-plate-label { margin-top: 6px; font-size: 15px; line-height: 21px; font-weight: 600; } .ds-plate-foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 2px solid #DDD3C8; font-size: 13px; line-height: 18px; color: #5C5161; font-variant-numeric: tabular-nums; } .ds-plate-totals { flex: 1; } .ds-plate-foot b { color: #141017; font-weight: 600; }"
+    },
+    {
+      "name": "Day Jar",
+      "kind": "custom",
+      "refersTo": "day-jar",
+      "description": "Signature: the day as a pantry jar, macro energy stacked bottom-up (bresaola, semola, olio) toward the dashed goal line; new layers pour in with a spring.",
+      "html": "<div class=\"ds-jar-stage\"><div class=\"ds-jar\" role=\"img\" aria-label=\"Proteine 44 kcal, carboidrati 432 kcal, grassi 414 kcal, obiettivo 2400 kcal\"><i class=\"ds-jar-layer\" style=\"background:#E0677C;bottom:0;height:4px\"></i><i class=\"ds-jar-layer\" style=\"background:#E9B949;bottom:4px;height:31px\"></i><i class=\"ds-jar-layer\" style=\"background:#9DB24C;bottom:35px;height:30px\"></i><span class=\"ds-jar-goal\"></span><span class=\"ds-jar-goal-label\">2.400</span></div></div>",
+      "css": ".ds-jar-stage { background: #141017; padding: 16px; } .ds-jar { position: relative; width: 112px; height: 206px; box-sizing: border-box; border: 1.5px solid #3A3240; border-radius: 22px; background: #1C1720; overflow: hidden; } .ds-jar-layer { position: absolute; left: 0; right: 0; transition: height 600ms cubic-bezier(0.34, 1.3, 0.64, 1), bottom 600ms cubic-bezier(0.34, 1.3, 0.64, 1); } .ds-jar:hover .ds-jar-layer { filter: brightness(1.06); } .ds-jar-goal { position: absolute; left: 0; right: 0; top: 21px; border-top: 1.5px dashed rgba(244,239,231,0.75); } .ds-jar-goal-label { font-family: Archivo, system-ui, sans-serif; position: absolute; right: 8px; top: -1px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.1px; color: #B9AFBD; font-variant-numeric: tabular-nums; } @media (prefers-reduced-motion: reduce) { .ds-jar-layer { transition: none; } }"
+    },
+    {
+      "name": "Macro Row on the Shared Rail",
+      "kind": "custom",
+      "refersTo": "macro-rail",
+      "description": "Swatch and name in a 116 dp label column, figures and \"mancano\" above an 8 dp rail that starts at the same x on every row.",
+      "html": "<div class=\"ds-rail-stage\"><div class=\"ds-rail-row\"><div class=\"ds-rail-name\"><i style=\"background:#E0677C\"></i><span>Proteine</span></div><div class=\"ds-rail-body\"><div class=\"ds-rail-figs\"><span><b>11</b> / 108 g · 10%</span><span>mancano 97 g</span></div><div class=\"ds-rail-track\"><div class=\"ds-rail-fill\" style=\"width:10%;background:#E0677C\"></div></div></div></div><div class=\"ds-rail-row\"><div class=\"ds-rail-name\"><i style=\"background:#E9B949\"></i><span>Carboidrati</span></div><div class=\"ds-rail-body\"><div class=\"ds-rail-figs\"><span><b>108</b> / 300 g · 36%</span><span>mancano 192 g</span></div><div class=\"ds-rail-track\"><div class=\"ds-rail-fill\" style=\"width:36%;background:#E9B949\"></div></div></div></div></div>",
+      "css": ".ds-rail-stage { font-family: Archivo, system-ui, sans-serif; background: #141017; padding: 8px 20px; max-width: 412px; } .ds-rail-row { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding-top: 6px; } .ds-rail-name { width: 116px; flex-shrink: 0; min-height: 21px; display: flex; align-items: center; gap: 8px; color: #F4EFE7; font-size: 15px; line-height: 21px; font-weight: 600; } .ds-rail-name i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; } .ds-rail-body { flex: 1; } .ds-rail-figs { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; margin-bottom: 6px; color: #B9AFBD; font-size: 13px; line-height: 21px; font-variant-numeric: tabular-nums; } .ds-rail-figs b { color: #F4EFE7; font-size: 15px; font-weight: 600; } .ds-rail-track { height: 8px; border-radius: 4px; background: #26202B; overflow: hidden; } .ds-rail-fill { height: 8px; border-radius: 4px; transition: width 250ms cubic-bezier(0.2, 0, 0, 1); }"
+    },
+    {
+      "name": "Nutrient Table with Provenance Column",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Conferma table: EU order, tabular values, a fixed right column of line-form provenance marks and a legend of the forms present.",
+      "html": "<div class=\"ds-prov-stage\"><div class=\"ds-prov-row ds-prov-head\"><span></span><span class=\"ds-prov-val\">per 100 g</span><span class=\"ds-prov-mark\">Fonte</span></div><div class=\"ds-prov-row\"><span>Proteine</span><span class=\"ds-prov-val\">6,6 <small>g</small></span><span class=\"ds-prov-mark\"><svg width=\"18\" height=\"10\"><line x1=\"1.5\" y1=\"5\" x2=\"16.5\" y2=\"5\" stroke=\"#B9AFBD\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg></span></div><div class=\"ds-prov-row\"><span>Sodio</span><span class=\"ds-prov-val\">232 <small>mg</small></span><span class=\"ds-prov-mark\"><svg width=\"18\" height=\"10\"><line x1=\"0\" y1=\"3\" x2=\"18\" y2=\"3\" stroke=\"#B9AFBD\" stroke-width=\"1.2\"/><line x1=\"0\" y1=\"7\" x2=\"18\" y2=\"7\" stroke=\"#B9AFBD\" stroke-width=\"1.2\"/></svg></span></div><div class=\"ds-prov-row\"><span>Fibre</span><span class=\"ds-prov-val\">3,5 <small>g</small></span><span class=\"ds-prov-mark\"><svg width=\"18\" height=\"10\"><line x1=\"0\" y1=\"5\" x2=\"18\" y2=\"5\" stroke=\"#B9AFBD\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/></svg></span></div><div class=\"ds-prov-legend\"><span><svg width=\"18\" height=\"10\"><line x1=\"1.5\" y1=\"5\" x2=\"16.5\" y2=\"5\" stroke=\"#B9AFBD\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>Letto dall'etichetta</span><span><svg width=\"18\" height=\"10\"><line x1=\"0\" y1=\"3\" x2=\"18\" y2=\"3\" stroke=\"#B9AFBD\" stroke-width=\"1.2\"/><line x1=\"0\" y1=\"7\" x2=\"18\" y2=\"7\" stroke=\"#B9AFBD\" stroke-width=\"1.2\"/></svg>Calcolato</span><span><svg width=\"18\" height=\"10\"><line x1=\"0\" y1=\"5\" x2=\"18\" y2=\"5\" stroke=\"#B9AFBD\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/></svg>Stimato dall'AI</span></div></div>",
+      "css": ".ds-prov-stage { font-family: Archivo, system-ui, sans-serif; background: #141017; padding: 12px 20px; max-width: 412px; color: #F4EFE7; } .ds-prov-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border-bottom: 1px solid #241E28; font-size: 15px; line-height: 21px; font-weight: 600; } .ds-prov-row > span:first-child { flex: 1; } .ds-prov-row:hover { background: rgba(244,239,231,0.03); } .ds-prov-head { min-height: 32px; border-bottom: 2px solid #F4EFE7; font-size: 12px; line-height: 16px; font-weight: 500; color: #B9AFBD; } .ds-prov-val { width: 96px; text-align: right; font-variant-numeric: tabular-nums; } .ds-prov-val small { font-size: 12px; font-weight: 500; color: #B9AFBD; } .ds-prov-mark { width: 46px; display: flex; justify-content: flex-end; } .ds-prov-legend { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 6px; margin-top: 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: #B9AFBD; } .ds-prov-legend span { display: inline-flex; align-items: center; gap: 6px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Dispensa",
+    "overview": "Cal is a pantry at night. The ground is dark aubergine, the ink is mozzarella, and the only colours that carry meaning come from three staples on the shelf: bresaola for protein, semola for carbohydrate, olio for fat, with acqua for water. The day is a jar that fills from the bottom in those layers toward a dashed goal line, and the one number that matters sits on a single inverted plate beside it. Everything else is set like a nutrition label or a pantry inventory: one grotesque, tabular figures, hairline rules.\n\nDensity is that of a well-set label: tight rows, generous separation between groups, nothing boxed that a ruled line can hold. Structure is Material 3 (navigation bar, top app bar, outlined fields, filled and tonal buttons, modal bottom sheets, 48 dp targets) dressed entirely in the pantry palette. Dark is the primary theme; light is the same system with the plate inverted to aubergine. All frontmatter `px` values are density-independent: dp for layout, sp for type.\n\nHonesty is a visual property here. Provenance is drawn as line form, estimates are dashed, and going past a goal is stated without alarm colour. Motion has one authored moment, the pour of new layers into the jar; every other change is a 150 to 250 ms state transition, and \"Rimuovi animazioni\" turns all of it into cuts. The direction explicitly rejects the Activity-style calorie ring flanked by three rainbow macro cards.",
+    "keyCharacteristics": [
+      "Aubergine ground, mozzarella ink, three food-derived data colours that are also the macronutrient legend.",
+      "Semola gold is the single action colour: filled buttons, the Scanner pill, focus, caret, selected states.",
+      "One inverted plate per screen carries the headline figure.",
+      "Archivo only, ranked by weight and size, tabular figures for every number.",
+      "Flat: depth by tone steps and hairline rules, never shadows.",
+      "Provenance as line form on a fixed column; every progress bar starts on one shared rail.",
+      "One authored motion (the jar pour); spring press feedback with haptics; everything collapses to cuts under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Pantry Legend Rule",
+        "body": "Bresaola is protein, semola is carbohydrate, olio is fat, acqua is water, everywhere: jar layers, rails, meal bands, shelf columns, chip dots, swatches. Colours come from the theme's macro mapping, never picked per screen, and stacks always run bresaola at the bottom, then semola, then olio.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Plate Rule",
+        "body": "A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: \"kcal rimanenti\" on Home, the day's water on Acqua, the latest weight on Peso. The snackbar borrows the plate tone as Material's inverse surface; it is transient and does not count.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Verdict Rule",
+        "body": "Going past a goal is stated, never alarmed: \"kcal oltre l'obiettivo\", \"+12 g oltre l'obiettivo\", a 3 dp ink mark at the end of the rail. Paprika is reserved for failures and apricot for values that need checking; neither ever describes how much someone ate.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Grotesque Rule",
+        "body": "Archivo is the only typeface. Rank comes from weight and size; there is no second family, no italic voice, no uppercase label style.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figure Rule",
+        "body": "Every number that sits in a column, updates in place, or is compared (plate, macro rows, nutrient table and strip, meal kcal, chart readouts, times) sets tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reader's Scale Rule",
+        "body": "Type is sp and follows the system font size up to 1.6x. Layouts answer a larger scale by wrapping and regrouping by whole cells, never by shrinking numbers; only the 64 sp plate figure holds still.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shared Rail Rule",
+        "body": "Every progress bar on a screen starts at the same x: a 116 dp label column, a 12 dp gap, then the bar to the gutter. Macro rows, meal bands and their P · C · G figures all align to this rail.",
+        "section": "layout"
+      },
+      {
+        "name": "The Whole Cell Rule",
+        "body": "Grids reflow by whole cells, never by shrinking contents: quick actions run four across and regroup two by two under 340 dp of width; the nutrient strip shows only the nutrients known for the day, up to five cells in one row (four at system font sizes of 1.15x and above), and wraps three per row beyond that, closing an incomplete last row with empty ruled cells.",
+        "section": "layout"
+      },
+      {
+        "name": "The Fixed Provenance Column Rule",
+        "body": "In nutrient tables the source marks live in a fixed 46 dp column at the right edge, headed \"Fonte\", after 96 dp value columns, so where a number comes from reads down one line.",
+        "section": "layout"
+      },
+      {
+        "name": "The Tone-Not-Shadow Rule",
+        "body": "Raise a surface by stepping its tone (Shelf for fields, tiles, sheets and the jar; Raised for tonal buttons, notices, dialogs and tracks). No box shadow and no Material elevation on any surface.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Rows, strips and footers are divided by one-device-pixel hairlines in Aubergine Rule or Faint Rule. Two heavier rules exist: a 2 dp ink rule under a nutrient table header, and a double hairline in plate rule above the plate's footer.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Line-Form Provenance Rule",
+        "body": "A solid 4 dp bar is \"Letto dall'etichetta\"; a solid bar with a gap is \"Letto dall'AI sull'etichetta\"; a thin 1 dp line is \"Da database\"; a double line is \"Calcolato\"; a dashed line is \"Stimato dall'AI\"; a dotted line is \"Inserito da te\" or \"Aggiunta rapida\". Marks are 18 dp wide (14 dp inline in rows), drawn in Lilac Ash, apricot when the value is flagged, and explained by a legend listing only the forms present.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Pill-Is-For-Pressing Rule",
+        "body": "Pill radius belongs to pressable controls and to bars. Containers stay between 12 and 28 dp, and chips are squared at 8 dp so they never read as buttons.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do take every colour from the theme palette and its `-light` counterpart, and macro colours from the pantry mapping (bresaola protein, semola carbohydrate, olio fat, acqua water).",
+      "Do keep every touch target at least 48 dp; draw smaller visuals (34 dp chips, 32 dp indicator) inside a 48 dp hit area.",
+      "Do set tabular figures on every number in a column, a total, or a value that updates.",
+      "Do start every progress bar on the shared rail (116 dp label column plus 12 dp gap from the 20 dp gutter).",
+      "Do show where each value comes from with a line-form provenance mark in a fixed right column, plus a legend of the forms present.",
+      "Do divide content with hairline rules and tone steps; use a card only for a tonal summary block on a detail screen.",
+      "Do route every press through the shared pressable (ripple, 0.97 spring scale, haptic where it confirms an action) and keep state transitions between 150 and 250 ms.",
+      "Do honour \"Rimuovi animazioni\": springs and timings drop to zero duration and the jar's layers cut to place.",
+      "Do state over-goal values neutrally (\"kcal oltre l'obiettivo\") and flag suspect values in apricot without correcting them."
+    ],
+    "donts": [
+      "Don't add box shadows or Material elevation to any surface; raise by tone.",
+      "Don't introduce a second typeface, an uppercase label style, or type below the 12 sp caption.",
+      "Don't add a second action colour; bresaola, olio and acqua are data colours and appear on a control only to name the thing it measures.",
+      "Don't place more than one inverted plate on a screen.",
+      "Don't colour-code provenance, and don't use the dashed line for anything but goals and AI estimates.",
+      "Don't use paprika or any red to describe how much someone ate or how far past a goal they are.",
+      "Don't shrink figures to fit a narrow screen or a large font scale; wrap or regroup by whole cells.",
+      "Don't build an Activity-style calorie ring with three rainbow macro cards."
+    ]
+  }
+}
