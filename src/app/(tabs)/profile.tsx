@@ -3,14 +3,14 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { BookOpen, Bell, Cloud, Database, GlassWater, Images, Layers, MessageCircle, ChefHat, Scale, Sparkle, Target } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useT } from '@/i18n';
-import { storePhoto } from '@/services/images';
+import { storeAvatar } from '@/services/images';
 import { getSyncStatus } from '@/services/sync';
 import { useAppStore, useSettings } from '@/stores/app';
 import { toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
-import { Divider, Field, ListRow, Screen, Segmented, Tap, ToggleRow, Txt } from '@/components/ui';
+import { Avatar, Divider, Field, ListRow, Screen, Segmented, Tap, ToggleRow, Txt } from '@/components/ui';
 
 function Section({ title }: { title: string }) {
   const { c } = useTheme();
@@ -32,7 +32,7 @@ export default function ProfileScreen() {
   const pickAvatar = async () => {
     try {
       const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, allowsEditing: true, aspect: [1, 1] });
-      if (!res.canceled && res.assets[0]) update({ avatarUri: await storePhoto(res.assets[0].uri) });
+      if (!res.canceled && res.assets[0]) update({ avatarUri: await storeAvatar(res.assets[0].uri, settings.avatarUri) });
     } catch (e) {
       toastError(e);
     }
@@ -42,13 +42,7 @@ export default function ProfileScreen() {
     <Screen contentContainerStyle={styles.content} header={<View style={styles.header}><Txt variant="headline">{t('profile.title')}</Txt></View>}>
       <View style={styles.me}>
         <Tap onPress={pickAvatar} style={[styles.avatar, { backgroundColor: c.surface2 }]} accessibilityLabel={t('common.addPhoto')} scale={0.94}>
-          {settings.avatarUri ? (
-            <Image source={{ uri: settings.avatarUri }} style={styles.avatarImg} />
-          ) : (
-            <Txt variant="headline" color={c.semolaText}>
-              {(settings.name || 'C').charAt(0).toUpperCase()}
-            </Txt>
-          )}
+          <Avatar uri={settings.avatarUri} name={settings.name} size={72} initialVariant="headline" />
         </Tap>
         <Field
           label={t('profile.name')}
@@ -144,7 +138,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   me: { flexDirection: 'row', alignItems: 'flex-end', gap: 16, paddingHorizontal: 20, paddingTop: 8 },
   avatar: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  avatarImg: { width: 72, height: 72 },
   section: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 4 },
   setting: { paddingHorizontal: 20, paddingVertical: 10, gap: 8 },
   unitRow: { flexDirection: 'row', gap: 12 },

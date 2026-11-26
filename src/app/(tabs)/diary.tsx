@@ -8,6 +8,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { goalProgress, macroEnergyKcal } from '@/services/nutrition/calc';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import type { MealEntry, MealWithEntries } from '@/types/domain';
@@ -101,12 +102,14 @@ export default function DiaryScreen() {
   const copyFrom = (source: string) => {
     setCopyOpen(false);
     if (source === date) return;
-    try {
-      const ids = repos.diary.copyDay(source, date);
-      toast(t('diary.copied', { count: ids.length }), { label: t('common.undo'), onPress: () => ids.forEach((id) => repos.diary.deleteEntry(id)) });
-    } catch (e) {
-      toastError(e);
-    }
+    confirmPastDayEdit(date, () => {
+      try {
+        const ids = repos.diary.copyDay(source, date);
+        toast(t('diary.copied', { count: ids.length }), { label: t('common.undo'), onPress: () => ids.forEach((id) => repos.diary.deleteEntry(id)) });
+      } catch (e) {
+        toastError(e);
+      }
+    });
   };
 
   const meals = day.meals.filter((m) => m.type !== 'other' || m.entries.length > 0);

@@ -5,6 +5,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { atwaterKcal, completeNutrients, roundTo } from '@/services/nutrition/calc';
 import { computePortion, defaultPortion } from '@/services/nutrition/portions';
 import { fieldsWithIssues, hasBlockingIssue, validatePer100 } from '@/services/nutrition/validation';
+import { askPastDayEdit } from '@/stores/past-day';
 import { toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import type { EntrySource, FoodSource, MealType, NutrientKey, NutrientValues, NutritionBasis, PortionContext, PortionUnit, ValueSources } from '@/types/domain';
@@ -98,6 +99,7 @@ export function LogForm({ initial, header, onSaved }: { initial: LogFormInitial;
       toastError(new AppError('validation'));
       return;
     }
+    if (!(await askPastDayEdit(initial.date))) return;
     setSaving(true);
     try {
       await saveScannedFood({

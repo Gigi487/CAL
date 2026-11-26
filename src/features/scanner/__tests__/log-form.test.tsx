@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/theme';
+import { usePastDayStore } from '@/stores/past-day';
+import { addDays, todayKey } from '@/utils/date';
 import { LogForm, type LogFormInitial } from '../LogForm';
 
 jest.mock('@/database/client', () => ({ repos: {}, db: {} }));
@@ -22,7 +24,7 @@ const base: LogFormInitial = {
   dataSource: 'label',
   isEstimated: false,
   foodSource: 'label',
-  date: '2026-11-24',
+  date: todayKey(),
   meal: 'lunch',
 };
 
@@ -63,5 +65,18 @@ describe('Scanner confirmation form', () => {
     expect(arg.unit).toBe('serving');
     expect(arg.amount).toBe(1);
     expect(arg.dataSource).toBe('label');
+  });
+
+  it('asks before adding to a previous day and saves only once confirmed', async () => {
+    const coherent = { energyKcal: 467, protein: 6.6, carbs: 69, sugars: 24, fat: 17, saturatedFat: 8.1, fiber: 3.5, salt: 0.58 };
+    await wrap({ ...base, per100: coherent, date: addDays(todayKey(), -2) });
+    await fireEvent.press(screen.getByTestId('add-to-diary'));
+    await Promise.resolve();
+    expect(mockSave).not.toHaveBeenCalled();
+    expect(usePastDayStore.getState().request?.date).toBe(addDays(todayKey(), -2));
+    usePastDayStore.getState().settle(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(mockSave).toHaveBeenCalledTimes(1);
   });
 });

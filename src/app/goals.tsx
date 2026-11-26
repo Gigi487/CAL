@@ -40,14 +40,21 @@ export default function GoalsScreen() {
 
   const save = () => {
     if (invalid) return;
-    repos.profile.setGoals({
-      calories: values.calories as number,
-      protein: values.protein as number,
-      carbs: values.carbs as number,
-      fat: values.fat as number,
-      fiber: values.fiber as number,
-      waterMl: values.waterMl as number,
-    });
+    // A calorie goal equal to the app's estimate from these data counts as calculated by the app:
+    // Progressi then measures deficit and surplus against that maintenance, otherwise against the goal.
+    const calculated = suggestion != null && Math.round(values.calories as number) === suggestion.goals.calories;
+    repos.profile.setGoals(
+      {
+        calories: values.calories as number,
+        protein: values.protein as number,
+        carbs: values.carbs as number,
+        fat: values.fat as number,
+        fiber: values.fiber as number,
+        waterMl: values.waterMl as number,
+      },
+      undefined,
+      calculated ? { source: 'suggested', maintenanceKcal: suggestion.maintenanceKcal } : { source: 'manual' },
+    );
     useAppStore.getState().updateSettings({ goalProfile: profile });
     toast(t('goals.saved'));
     router.back();

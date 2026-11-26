@@ -8,6 +8,7 @@ import { fieldsWithIssues, hasBlockingIssue, validatePer100 } from '@/services/n
 import { completeNutrients } from '@/services/nutrition/calc';
 import { isValidBarcode, normalizeBarcode } from '@/services/external-food';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { FOOD_CATEGORIES, MEAL_TYPES, type FoodCategory, type MealType, type NutrientKey, type NutrientValues, type NutritionBasis, type PortionContext, type PortionUnit, type ValueSources } from '@/types/domain';
 import { todayKey } from '@/utils/date';
@@ -100,25 +101,31 @@ export default function FoodEditScreen() {
         toastError(new AppError('validation'));
         return;
       }
-      const foodId = saveFood ? repos.foods.create(input) : null;
       const date = params.date ?? todayKey();
-      const id = repos.diary.addEntry({
-        date,
-        mealType: meal,
-        foodId,
-        name: input.name,
-        brand: input.brand,
-        amount,
-        unit,
-        per100: values,
-        basis,
-        portionContext: ctx,
-        dataSource: 'manual',
-        valueSources: done,
+      confirmPastDayEdit(date, () => {
+        try {
+          const foodId = saveFood ? repos.foods.create(input) : null;
+          const id = repos.diary.addEntry({
+            date,
+            mealType: meal,
+            foodId,
+            name: input.name,
+            brand: input.brand,
+            amount,
+            unit,
+            per100: values,
+            basis,
+            portionContext: ctx,
+            dataSource: 'manual',
+            valueSources: done,
+          });
+          useAppStore.getState().setDate(date);
+          router.dismissTo('/');
+          toast(t('review.added', { meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(id) });
+        } catch (e) {
+          toastError(e);
+        }
       });
-      useAppStore.getState().setDate(date);
-      router.dismissTo('/');
-      toast(t('review.added', { meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(id) });
     } catch (e) {
       toastError(e);
     }

@@ -5,6 +5,7 @@ import { repos } from '@/database/client';
 import { useT } from '@/i18n';
 import { atwaterKcal, roundTo } from '@/services/nutrition/calc';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { MEAL_TYPES, type MealType } from '@/types/domain';
 import { todayKey } from '@/utils/date';
@@ -31,14 +32,16 @@ export default function QuickAddScreen() {
       toastError(new AppError('incomplete_nutrition'));
       return;
     }
-    try {
-      const id = repos.diary.quickAdd({ date, mealType: meal, name: name.trim() || t('quickAdd.defaultName'), nutrients: { energyKcal: energy, protein, carbs, fat } });
-      useAppStore.getState().setDate(date);
-      router.dismissTo('/');
-      toast(t('review.added', { meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(id) });
-    } catch (e) {
-      toastError(e);
-    }
+    confirmPastDayEdit(date, () => {
+      try {
+        const id = repos.diary.quickAdd({ date, mealType: meal, name: name.trim() || t('quickAdd.defaultName'), nutrients: { energyKcal: energy, protein, carbs, fat } });
+        useAppStore.getState().setDate(date);
+        router.dismissTo('/');
+        toast(t('review.added', { meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(id) });
+      } catch (e) {
+        toastError(e);
+      }
+    });
   };
 
   return (

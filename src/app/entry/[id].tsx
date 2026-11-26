@@ -9,6 +9,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { storePhoto, deletePhoto } from '@/services/images';
 import { computePortion } from '@/services/nutrition/portions';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import type { EntrySource, MealType, NutrientKey, NutrientValues, PortionUnit, ValueSources } from '@/types/domain';
@@ -51,23 +52,25 @@ export default function EntryScreen() {
 
   const save = () => {
     if (timeInvalid) return;
-    try {
-      repos.diary.updateEntry(entry.id, {
-        name,
-        amount: isQuick ? entry.amount : (amount ?? entry.amount),
-        unit: isQuick ? entry.unit : unit,
-        per100: editValues ? per100 : undefined,
-        valueSources: editValues ? sources : undefined,
-        time: time.trim() || null,
-        notes: notes.trim() || null,
-        photoUri: photo,
-      });
-      if (meal !== entry.mealType) repos.diary.moveEntry(entry.id, entry.date, meal);
-      if (entry.photoUri && entry.photoUri !== photo) deletePhoto(entry.photoUri);
-      router.back();
-    } catch (e) {
-      toastError(e);
-    }
+    confirmPastDayEdit(entry.date, () => {
+      try {
+        repos.diary.updateEntry(entry.id, {
+          name,
+          amount: isQuick ? entry.amount : (amount ?? entry.amount),
+          unit: isQuick ? entry.unit : unit,
+          per100: editValues ? per100 : undefined,
+          valueSources: editValues ? sources : undefined,
+          time: time.trim() || null,
+          notes: notes.trim() || null,
+          photoUri: photo,
+        });
+        if (meal !== entry.mealType) repos.diary.moveEntry(entry.id, entry.date, meal);
+        if (entry.photoUri && entry.photoUri !== photo) deletePhoto(entry.photoUri);
+        router.back();
+      } catch (e) {
+        toastError(e);
+      }
+    });
   };
 
   const pickPhoto = async () => {
@@ -94,18 +97,20 @@ export default function EntryScreen() {
             {
               icon: Copy,
               label: t('common.duplicate'),
-              onPress: () => {
-                repos.diary.duplicateEntry(entry.id);
-                toast(t('entry.duplicated', { meal: t(`meals.${entry.mealType}`) }));
-              },
+              onPress: () =>
+                confirmPastDayEdit(entry.date, () => {
+                  repos.diary.duplicateEntry(entry.id);
+                  toast(t('entry.duplicated', { meal: t(`meals.${entry.mealType}`) }));
+                }),
             },
             {
               icon: Trash2,
               label: t('common.delete'),
-              onPress: () => {
-                router.back();
-                deleteEntryWithUndo(entry, t('diary.entryDeleted', { name: entry.name }), t('common.undo'));
-              },
+              onPress: () =>
+                confirmPastDayEdit(entry.date, () => {
+                  router.back();
+                  deleteEntryWithUndo(entry, t('diary.entryDeleted', { name: entry.name }), t('common.undo'));
+                }),
             },
           ]}
         />

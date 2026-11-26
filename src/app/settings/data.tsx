@@ -5,6 +5,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { shareExport, type ExportFormat } from '@/services/export';
 import { deleteAllPhotos, photosStorageBytes } from '@/services/images';
+import { useAppStore } from '@/stores/app';
 import { toast, toastError } from '@/stores/toast';
 import { addDays, todayKey } from '@/utils/date';
 import { Button, ConfirmDialog, Field, ListRow, Notice, Screen, SectionTitle, Segmented, TopBar, Txt } from '@/components/ui';
@@ -42,7 +43,7 @@ export default function DataScreen() {
       if (danger === 'range') repos.diary.deleteHistory({ start, end });
       if (danger === 'all') repos.diary.deleteHistory();
       if (danger === 'photos') {
-        deleteAllPhotos();
+        deleteAllPhotos([useAppStore.getState().settings?.avatarUri]);
         repos.diary.clearPhotoReferences();
         setPhotoBytes(0);
       }

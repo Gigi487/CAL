@@ -11,6 +11,7 @@ import { useT } from '@/i18n';
 import { nutrientDensity } from '@/services/nutrition/calc';
 import { computePortion, defaultPortion, toBaseQuantity } from '@/services/nutrition/portions';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import { MEAL_TYPES, PORTION_UNITS, type EntrySource, type MealType, type PortionUnit } from '@/types/domain';
@@ -69,32 +70,34 @@ export default function FoodDetailScreen() {
 
   const add = () => {
     if (!amount || !portion) return;
-    setSaving(true);
-    try {
-      const id = repos.diary.addEntry({
-        date,
-        mealType: meal,
-        foodId: food.id,
-        recipeId: food.recipeId,
-        name: displayName,
-        brand: food.brand,
-        amount,
-        unit,
-        per100: food.nutrients,
-        basis: food.basis,
-        portionContext: ctx,
-        dataSource: entrySourceForFood(food),
-        valueSources: food.valueSources,
-        isEstimated: food.isEstimated,
-      });
-      useAppStore.getState().setDate(date);
-      router.dismissTo('/');
-      toast(t('review.added', { meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(id) });
-    } catch (err) {
-      toastError(err);
-    } finally {
-      setSaving(false);
-    }
+    confirmPastDayEdit(date, () => {
+      setSaving(true);
+      try {
+        const id = repos.diary.addEntry({
+          date,
+          mealType: meal,
+          foodId: food.id,
+          recipeId: food.recipeId,
+          name: displayName,
+          brand: food.brand,
+          amount,
+          unit,
+          per100: food.nutrients,
+          basis: food.basis,
+          portionContext: ctx,
+          dataSource: entrySourceForFood(food),
+          valueSources: food.valueSources,
+          isEstimated: food.isEstimated,
+        });
+        useAppStore.getState().setDate(date);
+        router.dismissTo('/');
+        toast(t('review.added', { meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(id) });
+      } catch (err) {
+        toastError(err);
+      } finally {
+        setSaving(false);
+      }
+    });
   };
 
   return (

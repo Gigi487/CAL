@@ -6,6 +6,7 @@ import { useTemplates } from '@/hooks/useData';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import { Button, ConfirmDialog, EmptyState, IconButton, ListRow, Screen, Sheet, TopBar } from '@/components/ui';
@@ -41,13 +42,16 @@ export default function TemplatesScreen() {
             size="lg"
             onPress={() => {
               if (!applying) return;
-              try {
-                const ids = repos.templates.apply(applying.id, date, meal);
-                toast(t('add.addedTemplate', { name: applying.name, meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => ids.forEach((i) => repos.diary.deleteEntry(i)) });
-              } catch (e) {
-                toastError(e);
-              }
-              setApplying(null);
+              const target = applying;
+              confirmPastDayEdit(date, () => {
+                try {
+                  const ids = repos.templates.apply(target.id, date, meal);
+                  toast(t('add.addedTemplate', { name: target.name, meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => ids.forEach((i) => repos.diary.deleteEntry(i)) });
+                } catch (e) {
+                  toastError(e);
+                }
+                setApplying(null);
+              });
             }}
           />
         </View>

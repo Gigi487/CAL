@@ -1,4 +1,5 @@
 export { Txt } from './Txt';
+export { Avatar } from './Avatar';
 export { Tap } from './Tap';
 export { Button } from './Button';
 export { IconButton } from './IconButton';

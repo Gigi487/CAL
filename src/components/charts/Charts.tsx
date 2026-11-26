@@ -6,14 +6,30 @@ import { niceScale } from '@/utils/number';
 import { fonts } from '@/theme/tokens';
 import { Txt } from '@/components/ui';
 
+export interface ShelfTick {
+  /** Upper line under the column: weekday, day number or month. */
+  primary: string;
+  /** Lower line: day number, month, year or "oggi". */
+  secondary?: string | null;
+  /** When set, the lower line shows only where the group changes from the tick before (month, year). */
+  group?: string;
+}
+
 export interface ShelfColumn {
   key: string;
+  /** Name of the column in the reading above the plot ("gio 26 nov"). */
   label: string;
   /** Stacked segments bottom-up; a single segment for one-metric charts. */
   segments: { value: number; color: string }[];
   /** Text shown when the column is selected. */
   detail: string;
   empty?: boolean;
+  /** Axis text; columns without one stay unlabelled, and ticks that would touch are thinned. */
+  tick?: ShelfTick | null;
+  /** The column holding today: a tonal band behind it and its tick in strong ink. */
+  today?: boolean;
+  /** A day still to come: no empty mark, a faint tick, not selectable. */
+  future?: boolean;
 }
 
 const AXIS_W = 40;
@@ -50,34 +66,49 @@ export function ShelfChart({
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const totals = columns.map((col) => col.segments.reduce((a, s) => a + s.value, 0));
-  const { max, ticks } = niceScale(Math.max(target ?? 0, ...totals) * 1.05);
+  const { max, ticks: gridTicks } = niceScale(Math.max(target ?? 0, ...totals) * 1.05);
   const plotW = Math.max(0, width - axisW);
   const plotH = height - TOP;
   const slot = columns.length ? plotW / columns.length : 0;
   const barW = Math.max(2, Math.min(28, slot * 0.62));
   const y = (v: number) => TOP + plotH - (v / max) * plotH;
+  const tickArea = axisFont * 2 + 14;
+  const bandW = Math.max(2, Math.min(slot - 2, Math.max(barW + 12, slot * 0.86)));
+  const ticks = useMemo(() => layoutTicks(columns, slot, axisFont), [columns, slot, axisFont]);
+
+  // A new period brings new columns: a selection would point at the wrong day.
+  const [prevColumns, setPrevColumns] = useState(columns);
+  if (prevColumns !== columns && (prevColumns.length !== columns.length || prevColumns[0]?.key !== columns[0]?.key)) {
+    setPrevColumns(columns);
+    setSelected(null);
+  }
 
   const onPress = (e: GestureResponderEvent) => {
     const x = e.nativeEvent.locationX - axisW;
     if (x < 0 || slot <= 0) return;
     const i = Math.min(columns.length - 1, Math.max(0, Math.floor(x / slot)));
+    if (columns[i]?.future) return;
     setSelected((s) => (s === i ? null : i));
   };
 
-  const sel = selected != null ? columns[selected] : null;
-  const labelEvery = Math.max(1, Math.ceil(columns.length / 6));
+  const sel = selected != null ? (columns[selected] ?? null) : null;
 
   return (
     <View>
       <View style={styles.readout}>
-        <Txt variant="bodySmall" tone="ink2" numberOfLines={1}>
+        <Txt variant="bodySmall" tone="ink2" tabular numberOfLines={1}>
           {sel ? `${sel.label} · ${sel.detail}` : ' '}
         </Txt>
       </View>
-      <Pressable onLayout={(e) => setWidth(e.nativeEvent.layout.width)} onPress={onPress} accessibilityRole="image" style={{ height: height + axisFont + 12 }}>
+      <Pressable onLayout={(e) => setWidth(e.nativeEvent.layout.width)} onPress={onPress} accessibilityRole="image" style={{ height: height + tickArea }}>
         {width > 0 ? (
-          <Svg width={width} height={height + axisFont + 12}>
-            {ticks.map((tk) => (
+          <Svg width={width} height={height + tickArea}>
+            {columns.map((col, i) =>
+              col.today ? (
+                <Rect key={`today-${col.key}`} x={axisW + i * slot + (slot - bandW) / 2} y={2} width={bandW} height={height + tickArea - 4} rx={Math.min(8, bandW / 2)} fill={c.surface2} />
+              ) : null,
+            )}
+            {gridTicks.map((tk) => (
               <G key={tk}>
                 <Line x1={axisW} x2={width} y1={y(tk)} y2={y(tk)} stroke={c.lineSoft} strokeWidth={1} />
                 <SvgText x={axisW - 6} y={y(tk) + 4} fontSize={axisFont} fontFamily={fonts.medium} fill={c.ink3} textAnchor="end">
@@ -89,19 +120,33 @@ export function ShelfChart({
               const x = axisW + i * slot + (slot - barW) / 2;
               let acc = 0;
               const dim = selected != null && selected !== i;
+              const tick = ticks.get(i);
+              const tickColor = col.today ? c.ink : c.ink3;
+              const tickFont = col.today ? fonts.bold : fonts.medium;
+              // Centred under the column, but never past the plot's edges (the last day sits at the gutter).
+              const tickX = tick ? Math.min(Math.max(x + barW / 2, axisW + tick.w / 2), width - tick.w / 2) : 0;
               return (
                 <G key={col.key} opacity={dim ? 0.45 : 1}>
-                  {col.empty ? <Rect x={x} y={height - 2} width={barW} height={2} rx={1} fill={c.line} /> : null}
-                  {col.segments.map((s, j) => {
-                    const h = (s.value / max) * plotH;
-                    const rect = <Rect key={j} x={x} y={height - acc - h} width={barW} height={Math.max(0, h)} fill={s.color} rx={j === col.segments.length - 1 ? Math.min(3, barW / 3) : 0} />;
-                    acc += h;
-                    return rect;
-                  })}
-                  {i % labelEvery === 0 ? (
-                    <SvgText x={x + barW / 2} y={height + axisFont + 5} fontSize={axisFont} fontFamily={fonts.medium} fill={c.ink3} textAnchor="middle">
-                      {col.label}
-                    </SvgText>
+                  {col.empty && !col.future ? <Rect x={x} y={height - 2} width={barW} height={2} rx={1} fill={c.line} /> : null}
+                  {col.future
+                    ? null
+                    : col.segments.map((s, j) => {
+                        const h = (s.value / max) * plotH;
+                        const rect = <Rect key={j} x={x} y={height - acc - h} width={barW} height={Math.max(0, h)} fill={s.color} rx={j === col.segments.length - 1 ? Math.min(3, barW / 3) : 0} />;
+                        acc += h;
+                        return rect;
+                      })}
+                  {tick ? (
+                    <G opacity={col.future ? 0.55 : 1}>
+                      <SvgText x={tickX} y={height + axisFont + 4} fontSize={axisFont} fontFamily={tickFont} fill={tickColor} textAnchor="middle">
+                        {tick.primary}
+                      </SvgText>
+                      {tick.secondary ? (
+                        <SvgText x={tickX} y={height + axisFont * 2 + 7} fontSize={axisFont} fontFamily={tickFont} fill={tickColor} textAnchor="middle">
+                          {tick.secondary}
+                        </SvgText>
+                      ) : null}
+                    </G>
                   ) : null}
                 </G>
               );
@@ -122,6 +167,36 @@ export function ShelfChart({
       ) : null}
     </View>
   );
+}
+
+/**
+ * Which ticks to draw, and with which lower line. Today's tick is placed first, then the
+ * others from the most recent backwards, each kept only if it clears those already placed;
+ * a group label (month, year) shows where it changes along the kept ticks.
+ */
+function layoutTicks(columns: ShelfColumn[], slot: number, axisFont: number): Map<number, { primary: string; secondary: string | null; w: number }> {
+  const out = new Map<number, { primary: string; secondary: string | null; w: number }>();
+  if (slot <= 0) return out;
+  const textW = (text?: string | null) => (text ? text.length * axisFont * 0.62 : 0);
+  const candidates: { i: number; tick: ShelfTick; today: boolean }[] = [];
+  columns.forEach((col, i) => {
+    if (col.tick) candidates.push({ i, tick: col.tick, today: !!col.today });
+  });
+  candidates.sort((a, b) => Number(b.today) - Number(a.today) || b.i - a.i);
+  const kept: { i: number; w: number }[] = [];
+  for (const cand of candidates) {
+    const w = Math.max(textW(cand.tick.primary), textW(cand.tick.secondary));
+    if (kept.every((k) => Math.abs(k.i - cand.i) * slot >= (k.w + w) / 2 + 6)) kept.push({ i: cand.i, w });
+  }
+  kept.sort((a, b) => a.i - b.i);
+  let lastGroup: string | undefined;
+  for (const { i, w } of kept) {
+    const tick = columns[i].tick as ShelfTick;
+    const showSecondary = tick.group == null || tick.group !== lastGroup;
+    if (tick.group != null) lastGroup = tick.group;
+    out.set(i, { primary: tick.primary, secondary: showSecondary ? (tick.secondary ?? null) : null, w });
+  }
+  return out;
 }
 
 export interface LinePoint {

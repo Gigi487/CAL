@@ -8,14 +8,19 @@ export const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
 /** Long side of stored food photos and of images sent to AI providers. */
 export const STORED_MAX_SIDE = 1280;
 export const AI_MAX_SIDE = 1280;
+/** Long side of the stored profile picture (a 72 dp circle at most, on any density). */
+export const AVATAR_MAX_SIDE = 512;
 
 const photosDir = () => new Directory(Paths.document, 'photos');
+/** The profile picture lives apart from food photos, so clearing those never takes it. */
+const avatarDir = () => new Directory(Paths.document, 'avatar');
 
-function ensurePhotosDir(): Directory {
-  const dir = photosDir();
+function ensureDir(dir: Directory): Directory {
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
   return dir;
 }
+
+const ensurePhotosDir = () => ensureDir(photosDir());
 
 export function assertImageSize(uri: string): void {
   try {
@@ -53,6 +58,28 @@ export async function storePhoto(uri: string): Promise<string> {
   return dest.uri;
 }
 
+/**
+ * Stores a new profile picture and removes the one it replaces. Returns the permanent uri,
+ * unique per picture so no image cache can show the previous one.
+ */
+export async function storeAvatar(uri: string, previous?: string | null): Promise<string> {
+  const out = await resized(uri, AVATAR_MAX_SIDE, 0.82);
+  const dest = new File(ensureDir(avatarDir()), `${newId()}.jpg`);
+  await new File(out.uri).move(dest);
+  if (previous && previous !== dest.uri) deleteStoredFile(previous);
+  return dest.uri;
+}
+
+/** Whether a stored image can still be read. Non-file uris are left to the image loader. */
+export function isStoredImageReadable(uri: string): boolean {
+  if (!uri.startsWith('file:')) return true;
+  try {
+    return new File(uri).exists;
+  } catch {
+    return false;
+  }
+}
+
 /** JPEG base64 sized for AI upload (keeps requests small and fast). */
 export async function imageForAi(uri: string): Promise<{ base64: string; mimeType: 'image/jpeg'; width: number; height: number }> {
   const out = await resized(uri, AI_MAX_SIDE, 0.8, true);
@@ -60,8 +87,9 @@ export async function imageForAi(uri: string): Promise<{ base64: string; mimeTyp
   return { base64: out.base64, mimeType: 'image/jpeg', width: out.width, height: out.height };
 }
 
-export function deletePhoto(uri: string | null | undefined): void {
-  if (!uri || !uri.includes('/photos/')) return;
+/** Deletes a file the app stored itself (food photos or the profile picture); anything else is left alone. */
+function deleteStoredFile(uri: string): void {
+  if (!uri.includes('/photos/') && !uri.includes('/avatar/')) return;
   try {
     const f = new File(uri);
     if (f.exists) f.delete();
@@ -70,12 +98,35 @@ export function deletePhoto(uri: string | null | undefined): void {
   }
 }
 
-/** Removes every stored photo. Callers clear DB references separately. */
-export function deleteAllPhotos(): number {
+export function deletePhoto(uri: string | null | undefined): void {
+  if (!uri || !uri.includes('/photos/')) return;
+  deleteStoredFile(uri);
+}
+
+/**
+ * Removes every stored food photo. Callers clear DB references separately. `keep` spares
+ * files that are not food photos, such as a profile picture saved here by earlier versions.
+ */
+export function deleteAllPhotos(keep: (string | null | undefined)[] = []): number {
   const dir = photosDir();
   if (!dir.exists) return 0;
-  const count = dir.list().length;
-  dir.delete();
+  // Compared by file name: the folder listing and the saved uri may spell the path differently.
+  const kept = new Set(keep.filter((u): u is string => !!u && u.includes('/photos/')).map((u) => decodeURIComponent(u.split('/').pop() ?? '')));
+  const items = dir.list();
+  if (!items.some((item) => kept.has(item.name))) {
+    dir.delete();
+    return items.length;
+  }
+  let count = 0;
+  for (const item of items) {
+    if (kept.has(item.name)) continue;
+    try {
+      item.delete();
+      count++;
+    } catch {
+      // already gone
+    }
+  }
   return count;
 }
 

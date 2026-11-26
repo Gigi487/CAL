@@ -10,6 +10,7 @@ import { useOnline } from '@/hooks/useNetwork';
 import { useT } from '@/i18n';
 import { saveCandidate, searchOnline, type ExternalFoodCandidate } from '@/services/external-food';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import { MEAL_TYPES, PORTION_UNITS, type MealType, type PortionUnit } from '@/types/domain';
@@ -79,16 +80,17 @@ export default function AddFoodScreen() {
     }
   };
 
-  const applyTemplate = (id: string, name: string) => {
-    try {
-      const ids = repos.templates.apply(id, date, meal);
-      useAppStore.getState().setDate(date);
-      router.back();
-      toast(t('add.addedTemplate', { name, meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => ids.forEach((i) => repos.diary.deleteEntry(i)) });
-    } catch (e) {
-      toastError(e);
-    }
-  };
+  const applyTemplate = (id: string, name: string) =>
+    confirmPastDayEdit(date, () => {
+      try {
+        const ids = repos.templates.apply(id, date, meal);
+        useAppStore.getState().setDate(date);
+        router.back();
+        toast(t('add.addedTemplate', { name, meal: t(`meals.${meal}`) }), { label: t('common.undo'), onPress: () => ids.forEach((i) => repos.diary.deleteEntry(i)) });
+      } catch (e) {
+        toastError(e);
+      }
+    });
 
   const listFor = (k: 'recent' | 'frequent' | 'favorites') => lists[k];
   const emptyText: Record<Tab, string> = {

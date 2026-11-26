@@ -8,6 +8,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { kgToLb, lbToKg } from '@/services/nutrition/portions';
 import { dayNumber, movingAverage, weightTrend } from '@/services/stats';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import type { WeightEntry } from '@/types/domain';
@@ -15,6 +16,7 @@ import { addDays, timeKey, todayKey } from '@/utils/date';
 import { Button, Chip, ChipRow, ConfirmDialog, EmptyState, Field, ListRow, NumberField, Screen, SectionTitle, Sheet, TopBar, Txt } from '@/components/ui';
 import { TrendChart } from '@/components/charts/Charts';
 import { CalendarSheet } from '@/components/meals/DayNavigator';
+import { usePastDayWarning } from '@/components/meals/PastDayConfirm';
 
 const RANGES = [30, 90, 180, 365, 0] as const;
 
@@ -41,13 +43,16 @@ function WeightForm({ entry, onClose }: { entry: WeightEntry | null; onClose: ()
   const save = () => {
     if (value == null) return;
     const kg = weightUnit === 'lb' ? lbToKg(value) : value;
-    try {
-      if (entry) repos.weight.update(entry.id, { weightKg: kg, date, notes: notes.trim() || null });
-      else repos.weight.add({ date, weightKg: kg, time: date === todayKey() ? timeKey() : null, notes });
-      onClose();
-    } catch (e) {
-      toastError(e);
-    }
+    // Moving a weighing to another day changes both days.
+    confirmPastDayEdit([date, entry?.date], () => {
+      try {
+        if (entry) repos.weight.update(entry.id, { weightKg: kg, date, notes: notes.trim() || null });
+        else repos.weight.add({ date, weightKg: kg, time: date === todayKey() ? timeKey() : null, notes });
+        onClose();
+      } catch (e) {
+        toastError(e);
+      }
+    });
   };
 
   return (
@@ -76,6 +81,7 @@ export default function WeightScreen() {
   const [range, setRange] = useState<(typeof RANGES)[number]>(90);
   const [sheet, setSheet] = useState<{ entry: WeightEntry | null } | null>(params.add === '1' ? { entry: null } : null);
   const [toDelete, setToDelete] = useState<WeightEntry | null>(null);
+  const deleteWarning = usePastDayWarning(toDelete?.date ?? null);
 
   const visible = useMemo(() => (range === 0 ? entries : entries.filter((e) => e.date >= addDays(todayKey(), -range))), [entries, range]);
   const avg = useMemo(() => movingAverage(entries), [entries]);
@@ -141,6 +147,7 @@ export default function WeightScreen() {
       <ConfirmDialog
         visible={toDelete != null}
         title={t('weight.deleteConfirm')}
+        body={deleteWarning ?? undefined}
         confirmLabel={t('common.delete')}
         cancelLabel={t('common.cancel')}
         destructive

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { repos } from '@/database/client';
 import { useT } from '@/i18n';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import type { MealEntry } from '@/types/domain';
 import { ListRow, Sheet, Txt } from '@/components/ui';
@@ -35,13 +36,15 @@ export function EntryActionsSheet({ entry, onClose }: { entry: MealEntry | null;
         icon={Copy}
         title={t('common.duplicate')}
         onPress={() => {
-          try {
-            repos.diary.duplicateEntry(entry.id);
-            toast(t('entry.duplicated', { meal: t(`meals.${entry.mealType}`) }));
-          } catch (e) {
-            toastError(e);
-          }
           close();
+          confirmPastDayEdit(entry.date, () => {
+            try {
+              repos.diary.duplicateEntry(entry.id);
+              toast(t('entry.duplicated', { meal: t(`meals.${entry.mealType}`) }));
+            } catch (e) {
+              toastError(e);
+            }
+          });
         }}
       />
       <ListRow icon={ArrowRightLeft} title={t('entry.moveTo')} subtitle={moving ? null : t(`meals.${entry.mealType}`)} onPress={() => setMoving((m) => !m)} chevron />
@@ -50,13 +53,15 @@ export function EntryActionsSheet({ entry, onClose }: { entry: MealEntry | null;
           <MealPicker
             value={entry.mealType}
             onChange={(m) => {
-              try {
-                repos.diary.moveEntry(entry.id, entry.date, m);
-                toast(t('entry.moved', { meal: t(`meals.${m}`) }));
-              } catch (e) {
-                toastError(e);
-              }
               close();
+              confirmPastDayEdit(entry.date, () => {
+                try {
+                  repos.diary.moveEntry(entry.id, entry.date, m);
+                  toast(t('entry.moved', { meal: t(`meals.${m}`) }));
+                } catch (e) {
+                  toastError(e);
+                }
+              });
             }}
           />
         </View>
@@ -67,7 +72,7 @@ export function EntryActionsSheet({ entry, onClose }: { entry: MealEntry | null;
         danger
         onPress={() => {
           close();
-          deleteEntryWithUndo(entry, t('diary.entryDeleted', { name: entry.name }), t('common.undo'));
+          confirmPastDayEdit(entry.date, () => deleteEntryWithUndo(entry, t('diary.entryDeleted', { name: entry.name }), t('common.undo')));
         }}
       />
       <Txt variant="caption" tone="ink3" style={styles.note}>

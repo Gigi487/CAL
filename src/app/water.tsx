@@ -7,6 +7,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { goalProgress } from '@/services/nutrition/calc';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import type { WaterEntry } from '@/types/domain';
@@ -28,19 +29,21 @@ export default function WaterScreen() {
   const [editing, setEditing] = useState<WaterEntry | null>(null);
   const [editValue, setEditValue] = useState<number | null>(null);
 
-  const add = (ml: number) => {
-    try {
-      const id = repos.water.add(date, ml, date === todayKey() ? timeKey() : null);
-      toast(t('water.added', { value: ml }), { label: t('common.undo'), onPress: () => repos.water.delete(id) });
-    } catch (e) {
-      toastError(e);
-    }
-  };
+  const add = (ml: number) =>
+    confirmPastDayEdit(date, () => {
+      try {
+        const id = repos.water.add(date, ml, date === todayKey() ? timeKey() : null);
+        toast(t('water.added', { value: ml }), { label: t('common.undo'), onPress: () => repos.water.delete(id) });
+      } catch (e) {
+        toastError(e);
+      }
+    });
 
-  const remove = (e: WaterEntry) => {
-    const removed = repos.water.delete(e.id);
-    if (removed) toast(t('water.removed', { value: removed.amountMl }), { label: t('common.undo'), onPress: () => repos.water.add(removed.date, removed.amountMl, removed.time) });
-  };
+  const remove = (e: WaterEntry) =>
+    confirmPastDayEdit(e.date, () => {
+      const removed = repos.water.delete(e.id);
+      if (removed) toast(t('water.removed', { value: removed.amountMl }), { label: t('common.undo'), onPress: () => repos.water.add(removed.date, removed.amountMl, removed.time) });
+    });
 
   return (
     <Screen header={<TopBar title={t('water.title')} subtitle={fullDate(date)} />}>
@@ -98,12 +101,20 @@ export default function WaterScreen() {
             size="lg"
             disabled={!editValue}
             onPress={() => {
-              try {
-                if (editing && editValue) repos.water.update(editing.id, editValue);
+              const target = editing;
+              const value = editValue;
+              if (!target || !value) {
                 setEditing(null);
-              } catch (err) {
-                toastError(err);
+                return;
               }
+              confirmPastDayEdit(target.date, () => {
+                try {
+                  repos.water.update(target.id, value);
+                  setEditing(null);
+                } catch (err) {
+                  toastError(err);
+                }
+              });
             }}
           />
         </View>

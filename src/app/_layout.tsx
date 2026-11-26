@@ -26,6 +26,7 @@ import { ThemeProvider, useTheme } from '@/theme';
 import { NAV_HEIGHT } from '@/theme/tokens';
 import { t } from '@/i18n';
 import { Button, SnackbarHost, Txt } from '@/components/ui';
+import { PastDayConfirmHost } from '@/components/meals/PastDayConfirm';
 import { logError } from '@/utils/errors';
 import { guardImperativeRouter } from '@/utils/router-guard';
 
@@ -56,6 +57,7 @@ function Navigator() {
         <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
       <SnackbarHost bottomOffset={inTabs ? NAV_HEIGHT : 0} />
+      <PastDayConfirmHost />
     </>
   );
 }

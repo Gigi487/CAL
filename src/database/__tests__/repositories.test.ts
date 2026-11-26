@@ -192,6 +192,21 @@ describe('goals, water, weight', () => {
     expect(ctx.repos.profile.goalsFor(DAY).calories).toBe(2200);
   });
 
+  it('records whether each calorie goal came from the app estimate or was typed', async () => {
+    const ctx = await setup();
+    const g = { calories: 2210, protein: 130, carbs: 240, fat: 75, fiber: 30, waterMl: 2000 };
+    ctx.repos.profile.setGoals(g, '2026-11-01', { source: 'suggested', maintenanceKcal: 2455.6 });
+    ctx.repos.profile.setGoals({ ...g, calories: 2000 }, DAY);
+    expect(ctx.repos.profile.maintenanceHistory()).toEqual([
+      { effectiveFrom: '1970-01-01', calories: 2210, calorieSource: 'suggested', maintenanceKcal: 2456 },
+      { effectiveFrom: DAY, calories: 2000, calorieSource: 'manual', maintenanceKcal: null },
+    ]);
+    // Saving again on the same day replaces the origin too.
+    ctx.repos.profile.setGoals(g, DAY, { source: 'suggested', maintenanceKcal: 2456 });
+    expect(ctx.repos.profile.maintenanceHistory()[1]).toMatchObject({ calorieSource: 'suggested', maintenanceKcal: 2456 });
+    expect(ctx.repos.profile.goalHistory()[1]).not.toHaveProperty('calorieSource');
+  });
+
   it('tracks water with undo and feeds the daily summary', async () => {
     const ctx = await setup();
     const a = ctx.repos.water.add(DAY, 250);

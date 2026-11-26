@@ -1,7 +1,7 @@
-import type { DailySummary, NutritionGoals, WeightEntry } from '@/types/domain';
+import type { DailySummary, GoalMaintenance, NutritionGoals, WeightEntry } from '@/types/domain';
 import { goalsForDate } from '@/services/nutrition/goals';
 import { macroEnergyKcal, roundTo } from '@/services/nutrition/calc';
-import { addDays, dateRange, diffDays, fromDateKey, startOfWeek } from '@/utils/date';
+import { addDays, dateRange, diffDays, fromDateKey, startOfWeek, todayKey } from '@/utils/date';
 
 /**
  * Progress statistics computed from daily summaries. Days without entries are not
@@ -118,3 +118,159 @@ export function weightTrend(entries: WeightEntry[]): { perWeekKg: number; direct
 }
 
 export const dayNumber = (key: string) => Math.round(fromDateKey(key).getTime() / 86_400_000);
+
+// ---------------------------------------------------------------- periods
+
+/** "week" is a calendar week, Monday to Sunday; numbers are trailing windows of that many days. */
+export type PeriodRange = 'week' | 30 | 90 | 180 | 365;
+
+export interface Period {
+  start: string;
+  end: string;
+  /** Same length, right before `start` (for "Rispetto al periodo precedente"). */
+  prevStart: string;
+  prevEnd: string;
+  /** Last day with data so far: `end`, or today when the period is still running. */
+  dataEnd: string;
+  containsToday: boolean;
+}
+
+/**
+ * The period shown in Progressi, `offset` whole periods before the current one. The current
+ * week runs Monday to Sunday and can hold days still to come; trailing windows end today.
+ */
+export function periodFor(range: PeriodRange, offset: number, today: string = todayKey()): Period {
+  const back = Math.max(0, Math.floor(offset));
+  let start: string;
+  let end: string;
+  if (range === 'week') {
+    start = addDays(startOfWeek(today), -7 * back);
+    end = addDays(start, 6);
+  } else {
+    end = addDays(today, -range * back);
+    start = addDays(end, -(range - 1));
+  }
+  const length = diffDays(end, start) + 1;
+  const prevEnd = addDays(start, -1);
+  return {
+    start,
+    end,
+    prevStart: addDays(prevEnd, -(length - 1)),
+    prevEnd,
+    dataEnd: end > today ? today : end,
+    containsToday: start <= today && today <= end,
+  };
+}
+
+// ---------------------------------------------------------------- energy balance
+
+export type MaintenanceBasis = 'profile' | 'goal';
+
+/** The app's current estimate from the data in Obiettivi, used to recognise goals saved before their source was recorded. */
+export interface MaintenanceEstimate {
+  calories: number;
+  maintenanceKcal: number;
+}
+
+/**
+ * Maintenance for a day: the estimate from Obiettivi when the calorie goal in force was
+ * calculated by the app, the user's own calorie goal when it was typed.
+ */
+export function maintenanceFor(goal: GoalMaintenance, estimate: MaintenanceEstimate | null): { kcal: number; basis: MaintenanceBasis } {
+  if (goal.calorieSource === 'suggested' && goal.maintenanceKcal != null && goal.maintenanceKcal > 0) return { kcal: goal.maintenanceKcal, basis: 'profile' };
+  if (goal.calorieSource === 'manual') return { kcal: goal.calories, basis: 'goal' };
+  if (estimate && Math.round(goal.calories) === estimate.calories) return { kcal: estimate.maintenanceKcal, basis: 'profile' };
+  return { kcal: goal.calories, basis: 'goal' };
+}
+
+/** Whole percentages of `counts` that add up to exactly 100 (largest remainder). */
+export function wholePercentages(counts: number[]): number[] {
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (total <= 0) return counts.map(() => 0);
+  const raw = counts.map((n) => (n / total) * 100);
+  const out = raw.map(Math.floor);
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  const order = raw.map((r, i) => ({ i, rest: r - Math.floor(r) })).sort((a, b) => b.rest - a.rest || a.i - b.i);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    out[i] += 1;
+    left -= 1;
+  }
+  return out;
+}
+
+export interface EnergyBalance {
+  /** Days compared: closed (before today) and with at least one entry. */
+  days: number;
+  deficitDays: number;
+  surplusDays: number;
+  /** Days that matched maintenance to the kcal. */
+  evenDays: number;
+  /** Whole percentages of `days`, summing to 100. */
+  share: { deficit: number; surplus: number; even: number };
+  consumedKcal: number;
+  maintenanceKcal: number;
+  /** consumed − maintenance: below zero is a deficit, above zero a surplus. */
+  balanceKcal: number;
+  /** Maintenance per day when it is the same on every day compared, otherwise null. */
+  dailyMaintenance: number | null;
+  basis: MaintenanceBasis | 'mixed' | null;
+  /** Today falls in the period and is left out because the day is still in progress. */
+  todayExcluded: boolean;
+}
+
+/**
+ * Deficit and surplus for a period. Only closed days with entries count: a day without
+ * entries is missing data, not a deficit, and today is left out until it is over. Returns
+ * null when the user has no goals of their own, so there is no maintenance to compare with.
+ */
+export function energyBalance(
+  summaries: DailySummary[],
+  start: string,
+  end: string,
+  goals: GoalMaintenance[],
+  estimate: MaintenanceEstimate | null,
+  today: string = todayKey(),
+): EnergyBalance | null {
+  if (goals.length === 0) return null;
+  const byDate = new Map(summaries.map((s) => [s.date, s]));
+  let deficitDays = 0;
+  let surplusDays = 0;
+  let evenDays = 0;
+  let consumed = 0;
+  let maintenance = 0;
+  const perDay = new Set<number>();
+  const bases = new Set<MaintenanceBasis>();
+  for (const d of dateRange(start, end)) {
+    if (d >= today) break;
+    const s = byDate.get(d);
+    if (!isLogged(s)) continue;
+    const goal = goalsForDate(goals, d);
+    if (!goal) continue;
+    const m = maintenanceFor(goal, estimate);
+    const eaten = Math.round(s!.energyKcal);
+    const keep = Math.round(m.kcal);
+    if (eaten < keep) deficitDays++;
+    else if (eaten > keep) surplusDays++;
+    else evenDays++;
+    consumed += eaten;
+    maintenance += keep;
+    perDay.add(keep);
+    bases.add(m.basis);
+  }
+  const days = deficitDays + surplusDays + evenDays;
+  const [deficit, surplus, even] = wholePercentages([deficitDays, surplusDays, evenDays]);
+  return {
+    days,
+    deficitDays,
+    surplusDays,
+    evenDays,
+    share: { deficit, surplus, even },
+    consumedKcal: consumed,
+    maintenanceKcal: maintenance,
+    balanceKcal: consumed - maintenance,
+    dailyMaintenance: perDay.size === 1 ? [...perDay][0] : null,
+    basis: bases.size === 0 ? null : bases.size === 1 ? [...bases][0] : 'mixed',
+    todayExcluded: start <= today && today <= end,
+  };
+}

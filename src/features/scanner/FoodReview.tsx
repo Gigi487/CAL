@@ -15,6 +15,7 @@ import { MacroBand } from '@/components/nutrition/Summary';
 import { FoodSearchSheet } from '@/components/food/FoodSearchSheet';
 import { MealPicker } from '@/components/meals/MealParts';
 import { itemFromMatch, type ReviewItem } from './pipeline';
+import { askPastDayEdit } from '@/stores/past-day';
 import { keepPhoto, saveManyEntries, saveScannedFood } from './save';
 import type { ScanSession } from './store';
 
@@ -95,6 +96,7 @@ export function FoodReview({ session, recognition, initialItems }: { session: Sc
 
   const save = async () => {
     if (items.length === 0 || totalWeight <= 0) return;
+    if (!(await askPastDayEdit(session.date))) return;
     setSaving(true);
     try {
       if (mode === 'dish') {

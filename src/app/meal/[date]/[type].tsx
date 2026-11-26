@@ -9,7 +9,8 @@ import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { analyzeMeal } from '@/services/ai/tasks';
 import type { MealAnalysis } from '@/services/ai/schemas';
-import { storePhoto } from '@/services/images';
+import { deletePhoto, storePhoto } from '@/services/images';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import { MEAL_TYPES, type MealEntry, type MealType } from '@/types/domain';
@@ -20,6 +21,7 @@ import { MacroBand } from '@/components/nutrition/Summary';
 import { EntryRow, MealPicker } from '@/components/meals/MealParts';
 import { EntryActionsSheet } from '@/components/meals/EntryActions';
 import { CalendarSheet } from '@/components/meals/DayNavigator';
+import { usePastDayWarning } from '@/components/meals/PastDayConfirm';
 
 function ScaleRow({ label, value, onChange }: { label: string; value: number | null; onChange: (v: number | null) => void }) {
   const { c, radius } = useTheme();
@@ -77,22 +79,45 @@ export default function MealScreen() {
   const name = t(`meals.${type}`);
   const e = energy(meal.totals.energyKcal);
 
-  const patch = (p: Parameters<typeof repos.diary.updateMealMeta>[2]) => {
-    try {
-      repos.diary.updateMealMeta(date, type, p);
-    } catch (err) {
-      toastError(err);
-    }
+  const pastDayWarning = usePastDayWarning(date);
+
+  /** `onCancel` restores what the screen shows when a change to a past day is declined. */
+  const patch = (p: Parameters<typeof repos.diary.updateMealMeta>[2], onCancel?: () => void) =>
+    confirmPastDayEdit(
+      date,
+      () => {
+        try {
+          repos.diary.updateMealMeta(date, type, p);
+        } catch (err) {
+          toastError(err);
+        }
+      },
+      onCancel,
+    );
+
+  const saveTime = () => {
+    const next = time.trim() || null;
+    if (next != null && !isValidTimeKey(next)) return;
+    if (next === (meta?.time ?? null)) return;
+    patch({ time: next }, () => setTime(meta?.time ?? ''));
   };
 
-  const copyTo = (targetDate: string, targetType: MealType) => {
-    try {
-      const ids = repos.diary.copyMeal({ date, type }, { date: targetDate, type: targetType });
-      toast(t('diary.copied', { count: ids.length }), { label: t('common.undo'), onPress: () => ids.forEach((i) => repos.diary.deleteEntry(i)) });
-    } catch (err) {
-      toastError(err);
-    }
+  const saveNotes = () => {
+    const next = notes.trim() || null;
+    if (next === (meta?.notes ?? null)) return;
+    patch({ notes: next }, () => setNotes(meta?.notes ?? ''));
   };
+
+  // Copying writes to the target day only; the meal it comes from is left as it is.
+  const copyTo = (targetDate: string, targetType: MealType) =>
+    confirmPastDayEdit(targetDate, () => {
+      try {
+        const ids = repos.diary.copyMeal({ date, type }, { date: targetDate, type: targetType });
+        toast(t('diary.copied', { count: ids.length }), { label: t('common.undo'), onPress: () => ids.forEach((i) => repos.diary.deleteEntry(i)) });
+      } catch (err) {
+        toastError(err);
+      }
+    });
 
   const runAnalysis = async () => {
     setAnalysis({ loading: true, data: null, error: null });
@@ -113,7 +138,10 @@ export default function MealScreen() {
   const addPhoto = async () => {
     try {
       const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
-      if (!res.canceled && res.assets[0]) patch({ photoUri: await storePhoto(res.assets[0].uri) });
+      if (!res.canceled && res.assets[0]) {
+        const uri = await storePhoto(res.assets[0].uri);
+        patch({ photoUri: uri }, () => deletePhoto(uri));
+      }
     } catch (err) {
       toastError(err);
     }
@@ -152,14 +180,14 @@ export default function MealScreen() {
           label={t('common.time')}
           value={time}
           onChangeText={setTime}
-          onBlur={() => (time.trim() === '' || isValidTimeKey(time.trim()) ? patch({ time: time.trim() || null }) : undefined)}
+          onBlur={saveTime}
           placeholder="13:00"
           keyboardType="numbers-and-punctuation"
           maxLength={5}
           error={time.trim() && !isValidTimeKey(time.trim()) ? 'HH:MM' : null}
           style={styles.time}
         />
-        <Field label={t('meal.notes')} value={notes} onChangeText={setNotes} onBlur={() => patch({ notes: notes.trim() || null })} style={styles.flex} maxLength={500} />
+        <Field label={t('meal.notes')} value={notes} onChangeText={setNotes} onBlur={saveNotes} style={styles.flex} maxLength={500} />
       </View>
 
       <SectionTitle title={t('meal.rating')} />
@@ -256,7 +284,7 @@ export default function MealScreen() {
       <ConfirmDialog
         visible={confirmDelete}
         title={t('meal.deleteMeal')}
-        body={t('meal.deleteMealBody')}
+        body={pastDayWarning ? `${t('meal.deleteMealBody')}\n\n${pastDayWarning}` : t('meal.deleteMealBody')}
         confirmLabel={t('common.delete')}
         cancelLabel={t('common.cancel')}
         destructive

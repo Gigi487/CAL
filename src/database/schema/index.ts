@@ -73,6 +73,13 @@ export const nutritionGoals = sqliteTable(
     fat: real('fat').notNull(),
     fiber: real('fiber').notNull(),
     waterMl: real('water_ml').notNull(),
+    /**
+     * Where the calorie goal came from: 'suggested' (applied from the app's estimate in
+     * Obiettivi) or 'manual' (typed by the user). Null on rows saved before this was recorded.
+     */
+    calorieSource: text('calorie_source'),
+    /** Maintenance estimate (kcal/day) behind a 'suggested' calorie goal, frozen when saved. */
+    maintenanceKcal: real('maintenance_kcal'),
     ...timestamps(),
   },
   (t) => [uniqueIndex('nutrition_goals_user_from_idx').on(t.userId, t.effectiveFrom)],

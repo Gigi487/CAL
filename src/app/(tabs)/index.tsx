@@ -10,11 +10,12 @@ import { useT } from '@/i18n';
 import { macroEnergyKcal } from '@/services/nutrition/calc';
 import { computeInsights } from '@/services/insights';
 import { useAppStore, useSettings } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import type { MealType } from '@/types/domain';
 import { addDays, timeKey, todayKey } from '@/utils/date';
-import { Button, Chip, Screen, SectionTitle, Sheet, Tap, Txt } from '@/components/ui';
+import { Avatar, Button, Chip, Screen, SectionTitle, Sheet, Tap, Txt } from '@/components/ui';
 import { DayJar } from '@/components/nutrition/DayJar';
 import { MacroRows, NutrientGrid, RemainingPlate } from '@/components/nutrition/Summary';
 import { DayNavigator } from '@/components/meals/DayNavigator';
@@ -53,14 +54,15 @@ export default function HomeScreen() {
   const status = day.entryCount === 0 ? t('home.dayStatus.empty') : day.entryCount === 1 ? t('home.dayStatus.oneEntry') : t('home.dayStatus.inProgress', { count: day.entryCount });
   const defaultMeal = isToday ? mealForNow() : 'lunch';
 
-  const addWater = () => {
-    try {
-      const id = repos.water.add(date, 250, date === todayKey() ? timeKey() : null);
-      toast(t('water.added', { value: 250 }), { label: t('common.undo'), onPress: () => repos.water.delete(id) });
-    } catch (e) {
-      toastError(e);
-    }
-  };
+  const addWater = () =>
+    confirmPastDayEdit(date, () => {
+      try {
+        const id = repos.water.add(date, 250, date === todayKey() ? timeKey() : null);
+        toast(t('water.added', { value: 250 }), { label: t('common.undo'), onPress: () => repos.water.delete(id) });
+      } catch (e) {
+        toastError(e);
+      }
+    });
 
   // Four logging cells in one row; on very narrow phones they regroup two by two instead of shrinking.
   const actions: { icon: LucideIcon; label: string; onPress: () => void; color?: string }[] = [
@@ -87,9 +89,7 @@ export default function HomeScreen() {
           onChange={setDate}
           trailing={
             <Tap onPress={() => router.navigate('/profile')} style={[styles.avatar, { backgroundColor: c.surface2 }]} accessibilityLabel={t('a11y.profile')} scale={0.92}>
-              <Txt variant="label" color={c.semolaText}>
-                {(settings.name || 'C').charAt(0).toUpperCase()}
-              </Txt>
+              <Avatar uri={settings.avatarUri} name={settings.name} size={40} initialVariant="label" />
             </Tap>
           }
         />
@@ -171,19 +171,20 @@ function CopyFromYesterday({ visible, date, onClose }: { visible: boolean; date:
   const [selected, setSelected] = useState<MealType[] | null>(null);
   const chosen = selected ?? available.map((m) => m.type);
 
-  const copy = () => {
-    try {
-      const ids = repos.diary.copyDay(yesterday, date, chosen);
-      onClose();
-      setSelected(null);
-      toast(t('home.copyYesterdayDone', { count: ids.length }), {
-        label: t('common.undo'),
-        onPress: () => ids.forEach((id) => repos.diary.deleteEntry(id)),
-      });
-    } catch (e) {
-      toastError(e);
-    }
-  };
+  const copy = () =>
+    confirmPastDayEdit(date, () => {
+      try {
+        const ids = repos.diary.copyDay(yesterday, date, chosen);
+        onClose();
+        setSelected(null);
+        toast(t('home.copyYesterdayDone', { count: ids.length }), {
+          label: t('common.undo'),
+          onPress: () => ids.forEach((id) => repos.diary.deleteEntry(id)),
+        });
+      } catch (e) {
+        toastError(e);
+      }
+    });
 
   return (
     <Sheet visible={visible} onClose={onClose} title={t('home.copyYesterdayTitle')} subtitle={available.length ? t('home.copyYesterdayBody') : t('home.copyYesterdayEmpty')}>
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
   gutter: { marginHorizontal: 20 },
   hello: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 12, gap: 2 },
   hero: { flexDirection: 'row', gap: 16, paddingHorizontal: 20, height: 206 },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginLeft: 4, marginRight: 12 },
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginLeft: 4, marginRight: 12, overflow: 'hidden' },
   grid: { marginTop: 10 },
   // A ruled line of neutral observation after the day's content, not a card.
   insight: { marginHorizontal: 20, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },

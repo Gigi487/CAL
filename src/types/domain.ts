@@ -180,6 +180,17 @@ export interface NutritionGoals {
   effectiveFrom: string;
 }
 
+/** Whether a calorie goal is the app's estimate from the data in Obiettivi or a figure the user typed. */
+export type CalorieGoalSource = 'suggested' | 'manual';
+
+/** The part of a goal row the energy balance needs. `calorieSource` is null on rows saved before it was recorded. */
+export interface GoalMaintenance {
+  effectiveFrom: string;
+  calories: number;
+  calorieSource: CalorieGoalSource | null;
+  maintenanceKcal: number | null;
+}
+
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 export type GoalIntent = 'maintain' | 'gentle_loss' | 'gentle_gain';
 

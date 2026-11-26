@@ -11,6 +11,7 @@ import { useT } from '@/i18n';
 import { storePhoto } from '@/services/images';
 import { defaultPortion } from '@/services/nutrition/portions';
 import { useAppStore } from '@/stores/app';
+import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import { todayKey } from '@/utils/date';
@@ -57,29 +58,31 @@ export default function RecipeEditorScreen() {
   };
 
   const logServing = () => {
-    const recipeId = save();
-    if (!recipeId || !logServings) return;
-    const detail = repos.recipes.get(recipeId);
-    const food = detail?.foodId ? repos.foods.getById(detail.foodId) : null;
-    if (!food) return;
     const date = useAppStore.getState().selectedDate ?? todayKey();
-    const entryId = repos.diary.addEntry({
-      date,
-      mealType: logMeal,
-      foodId: food.id,
-      recipeId,
-      name: food.name,
-      amount: logServings,
-      unit: 'serving',
-      per100: food.nutrients,
-      basis: '100g',
-      portionContext: portionContextOf(food),
-      dataSource: 'calculated',
-      valueSources: food.valueSources,
+    confirmPastDayEdit(date, () => {
+      const recipeId = save();
+      if (!recipeId || !logServings) return;
+      const detail = repos.recipes.get(recipeId);
+      const food = detail?.foodId ? repos.foods.getById(detail.foodId) : null;
+      if (!food) return;
+      const entryId = repos.diary.addEntry({
+        date,
+        mealType: logMeal,
+        foodId: food.id,
+        recipeId,
+        name: food.name,
+        amount: logServings,
+        unit: 'serving',
+        per100: food.nutrients,
+        basis: '100g',
+        portionContext: portionContextOf(food),
+        dataSource: 'calculated',
+        valueSources: food.valueSources,
+      });
+      setLogOpen(false);
+      router.dismissTo('/');
+      toast(t('review.added', { meal: t(`meals.${logMeal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(entryId) });
     });
-    setLogOpen(false);
-    router.dismissTo('/');
-    toast(t('review.added', { meal: t(`meals.${logMeal}`) }), { label: t('common.undo'), onPress: () => repos.diary.deleteEntry(entryId) });
   };
 
   const pickPhoto = async () => {

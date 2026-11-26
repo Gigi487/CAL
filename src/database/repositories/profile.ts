@@ -1,5 +1,5 @@
 import { asc, desc, eq } from 'drizzle-orm';
-import type { GoalProfile, NotificationPreferences, NutritionGoals, UserSettings } from '@/types/domain';
+import type { CalorieGoalSource, GoalMaintenance, GoalProfile, NotificationPreferences, NutritionGoals, UserSettings } from '@/types/domain';
 import { DEFAULT_GOALS, goalsForDate } from '@/services/nutrition/goals';
 import { todayKey } from '@/utils/date';
 import { newId } from '@/utils/id';
@@ -94,6 +94,27 @@ export function createProfileRepository(db: AppDatabase) {
         }));
     },
 
+    /** Where each calorie goal came from, oldest first, for the energy balance in Progressi. */
+    maintenanceHistory(): GoalMaintenance[] {
+      return db
+        .select({
+          effectiveFrom: s.nutritionGoals.effectiveFrom,
+          calories: s.nutritionGoals.calories,
+          calorieSource: s.nutritionGoals.calorieSource,
+          maintenanceKcal: s.nutritionGoals.maintenanceKcal,
+        })
+        .from(s.nutritionGoals)
+        .where(eq(s.nutritionGoals.userId, LOCAL_USER_ID))
+        .orderBy(asc(s.nutritionGoals.effectiveFrom))
+        .all()
+        .map((g) => ({
+          effectiveFrom: g.effectiveFrom,
+          calories: g.calories,
+          calorieSource: g.calorieSource === 'suggested' || g.calorieSource === 'manual' ? (g.calorieSource as CalorieGoalSource) : null,
+          maintenanceKcal: g.maintenanceKcal,
+        }));
+    },
+
     /** Goals in force on a day; defaults until the user sets their own. */
     goalsFor(date: string = todayKey()): NutritionGoals {
       const g = goalsForDate(this.goalHistory(), date);
@@ -104,8 +125,16 @@ export function createProfileRepository(db: AppDatabase) {
       return Boolean(db.select({ id: s.nutritionGoals.id }).from(s.nutritionGoals).limit(1).get());
     },
 
-    /** Saves goals starting from `effectiveFrom` (today by default); past days keep their goals. */
-    setGoals(goals: Omit<NutritionGoals, 'effectiveFrom'>, effectiveFrom: string = todayKey()): void {
+    /**
+     * Saves goals starting from `effectiveFrom` (today by default); past days keep their goals.
+     * `origin` records whether the calorie goal is the app's estimate (with the maintenance it
+     * came from) or the user's own figure; typed goals are the default.
+     */
+    setGoals(
+      goals: Omit<NutritionGoals, 'effectiveFrom'>,
+      effectiveFrom: string = todayKey(),
+      origin: { source: 'suggested'; maintenanceKcal: number } | { source: 'manual' } = { source: 'manual' },
+    ): void {
       ensureUser();
       const ts = Date.now();
       const values = {
@@ -115,6 +144,8 @@ export function createProfileRepository(db: AppDatabase) {
         fat: Math.round(goals.fat),
         fiber: Math.round(goals.fiber),
         waterMl: Math.round(goals.waterMl),
+        calorieSource: origin.source,
+        maintenanceKcal: origin.source === 'suggested' ? Math.round(origin.maintenanceKcal) : null,
         updatedAt: ts,
       };
       const isFirst = !this.hasCustomGoals();
