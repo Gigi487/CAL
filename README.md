@@ -3,6 +3,7 @@
 [![CI](https://github.com/Gigi487/CAL/actions/workflows/ci.yml/badge.svg)](https://github.com/Gigi487/CAL/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Gigi487/CAL?label=versione)](https://github.com/Gigi487/CAL/releases/latest)
 ![Android](https://img.shields.io/badge/Android-Expo%20SDK%2058-9DB24C)
+[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-E9B949)](LICENSE)
 
 Cal è un'app Android per registrare ciò che mangi in pochi tocchi: fotografi un piatto, una confezione o la tabella nutrizionale, controlli i valori letti e li aggiungi al pasto. La giornata si aggiorna subito: calorie, macronutrienti, acqua e progressi.
 
@@ -242,6 +243,12 @@ Sistema visivo "Dispensa": fondo melanzana scuro, i macro hanno i colori degli a
 - Importazione dei dati da CSV/JSON esportati.
 - Altre lingue (aggiungere un dizionario in `src/i18n`).
 - Layout per tablet (navigation rail).
+
+---
+
+## Licenza
+
+Distribuito con licenza [MIT](LICENSE): puoi usare, modificare e ridistribuire il codice, anche a fini commerciali, mantenendo l'avviso di copyright e la licenza.
 
 ---
 
