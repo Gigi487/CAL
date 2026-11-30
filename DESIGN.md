@@ -311,7 +311,7 @@ North Star: "La Dispensa"
 Rules:
 - The Pantry Legend Rule. Bresaola is protein, semola is carbohydrate, olio is fat, acqua is water, everywhere: jar layers, rails, meal bands, shelf columns, chip dots, swatches.
 - The One Plate Rule. A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: "kcal rimanenti" on Home, the day's water on Acqua, the latest weight on Peso.
-- The No-Verdict Rule. Going past a goal is stated, never alarmed: "kcal oltre l'obiettivo", "+12 g oltre l'obiettivo", a 3 dp ink mark at the end of the rail.
+- The No-Verdict Rule. Going past a goal is stated, never alarmed: "kcal oltre l'obiettivo", "+12 g oltre l'obiettivo" in apricot on the macro rows, a 3 dp ink mark at the end of the rail, the hatched excess in the jar.
 - The One Grotesque Rule. Archivo is the only typeface.
 - The Tabular Figure Rule. Every number that sits in a column, updates in place, or is compared (plate, macro rows, nutrient table and strip, meal kcal, chart readouts, times) sets tabular figures.
 - The Reader's Scale Rule. Type is sp and follows the system font size up to 1.6x.

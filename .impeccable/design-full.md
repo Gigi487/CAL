@@ -338,7 +338,7 @@ The pantry legend. Data colours, not decoration.
 
 ### Tertiary
 Status, used sparingly and only for real states.
-- **Apricot** (#F0A04B; light #A85E0C) on **Apricot Wash** (#3A2A18; light #F7E3C9): suspect or unusual values to check. Flagged field borders at 2 dp, flagged table rows, flagged provenance marks, warning notices.
+- **Apricot** (#F0A04B; light #A85E0C) on **Apricot Wash** (#3A2A18; light #F7E3C9): suspect or unusual values to check. Flagged field borders at 2 dp, flagged table rows, flagged provenance marks, warning notices; and, as the one data use the owner asked for, the "+12 g oltre l'obiettivo" status of a macro row past its goal, so the overshoot reads at a glance.
 - **Paprika** (#FF7A59; light #C2412A) on **Paprika Wash** (#3D1F1A; light #F8DED6): failures and destructive actions only. Error field borders and messages, error notices and snackbars, the danger button.
 
 ### Neutral
@@ -360,7 +360,7 @@ Status, used sparingly and only for real states.
 
 **The One Plate Rule.** A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: "kcal rimanenti" on Home, the day's water on Acqua, the latest weight on Peso. The snackbar borrows the plate tone as Material's inverse surface; it is transient and does not count.
 
-**The No-Verdict Rule.** Going past a goal is stated, never alarmed: "kcal oltre l'obiettivo", "+12 g oltre l'obiettivo", a 3 dp ink mark at the end of the rail. Paprika is reserved for failures and apricot for values that need checking; neither ever describes how much someone ate.
+**The No-Verdict Rule.** Going past a goal is stated, never alarmed: "kcal oltre l'obiettivo", "+12 g oltre l'obiettivo" in apricot on the macro rows, a 3 dp ink mark at the end of the rail, the hatched excess in the jar. Paprika is reserved for failures and never describes how much someone ate; apricot marks values that need checking and, as its one data use, the over-goal status of a macro row.
 
 ## Typography
 
@@ -416,7 +416,7 @@ The system is flat. Depth is tonal: ground, then Aubergine Shelf, then Raised Au
 
 Corners step with the size of the thing: 8 dp for chips, editable table cells and skeletons; 12 dp for fields, notices, the snackbar and the compact jar; 16 dp for cards, quick-action tiles and the camera guide; 20 dp for the plate; 22 dp for the hero jar; 28 dp for sheets (top corners) and dialogs. Full pills are for pressable controls and bars: buttons, the navigation indicator, the Scanner pill, segmented buttons, the "Aggiungi" pill on empty meals, rail and band tracks. Avatars, stepper buttons and the empty-state icon disc are circles. Legend swatches are small rounded squares (12 dp at radius 3 beside macro names, 8 to 10 dp at radius 2 in chips and legends), not dots.
 
-Two line geometries carry meaning. The goal is always a dashed ink line (1.5 dp stroke, 5 on 4 off, ink at 0.7 to 0.75 opacity) in the jar, across the shelf chart and in its legend. Provenance is a short horizontal mark whose form, not colour, names the source.
+Three line geometries carry meaning. The goal is always a dashed line (1.5 dp stroke, 5 on 4 off) in the jar, across the shelf chart and in its legend: ink at 0.7 to 0.75 opacity over empty space, Aubergine on Gold at 0.85 where it crosses the jar's layers. Energy past the goal in the jar is a 45° hatch (1.5 dp Aubergine on Gold strokes every 7 dp at 30%) over the layer colours. Provenance is a short horizontal mark whose form, not colour, names the source.
 
 ### Named Rules
 **The Line-Form Provenance Rule.** A solid 4 dp bar is "Letto dall'etichetta"; a solid bar with a gap is "Letto dall'AI sull'etichetta"; a thin 1 dp line is "Da database"; a double line is "Calcolato"; a dashed line is "Stimato dall'AI"; a dotted line is "Inserito da te" or "Aggiunta rapida". Marks are 18 dp wide (14 dp inline in rows), drawn in Lilac Ash, apricot when the value is flagged, and explained by a legend listing only the forms present.
@@ -480,20 +480,20 @@ Four logging cells under the strip: Aubergine Shelf tiles, 70 dp tall, 16 dp cor
 - **Dialog:** Raised Aubergine, 28 dp corners, 24 dp padding, text cancel plus filled or danger confirm. Reserved for decisions that must interrupt, mainly destructive ones.
 
 ### Day Jar (signature)
-The day as a pantry jar: 112 by 206 dp in the Home hero (52 by 112 dp compact in the Diario header and progress shelf), 1.5 dp Aubergine Rule border, Aubergine Shelf interior. Energy from each macro stacks bottom-up in bresaola, semola, olio toward the dashed goal line, labelled with the goal in tabular caption. When an entry is saved the new layers pour in and settle with one soft overshoot (spring damping 17, stiffness 150, mass 1); under reduced motion they cut to place.
+The day as a pantry jar: 112 by 206 dp in the Home hero (52 by 112 dp compact in the Diario header and progress shelf), 1.5 dp Aubergine Rule border, Aubergine Shelf interior. Energy from each macro stacks bottom-up in bresaola, semola, olio toward the dashed goal line. The goal sits on the line as a tag, centred: the figure in tabular caption Lilac Ash (up to 1.3x font scale) on an Aubergine Shelf chip, 20 dp tall with 6 dp side padding and 4 dp corners; each half of the line starts its dashes 4 dp from the tag, so both sides break evenly. Compact jars draw the line alone. Past the goal the jar rescales so the whole day fits, the goal line follows with the same spring and turns Aubergine on Gold, and the energy above it keeps its layer colours under the diagonal hatch. When an entry is saved the new layers pour in and settle with one soft overshoot (spring damping 17, stiffness 150, mass 1); under reduced motion they cut to place.
 
 ### Remaining Plate (signature)
 The one inverted plate: mozzarella in dark, aubergine in light, 20 dp corners, 18 dp padding. The display figure counts to its new value in about 260 ms (cubic ease-out, instant under reduced motion) above "kcal rimanenti" or "kcal oltre l'obiettivo" in body-strong; a footer behind a double plate-rule hairline reads "consumed / goal kcal" and the percentage in tabular label type.
 
 ### Macro rows, bands and the nutrient strip
-Three rows on the shared rail: a 12 dp swatch and body-strong name in the label column; consumed in body-strong over "/ goal g · %" in body-small Lilac Ash, with "mancano 97 g" or "oltre" on the right; an 8 dp rail in the macro colour on a Raised Aubergine track, with a 3 dp ink end mark when over. Meal rows repeat the composition as a 4 dp band from the same rail. The nutrient strip shows only nutrients known for the day, caption name over body-strong tabular value, sodium riding under salt, partial sums prefixed "≥".
+Three rows on the shared rail: a 12 dp swatch and body-strong name in the label column; consumed in body-strong over "/ goal g · %" in body-small Lilac Ash, with "mancano 97 g" in Lilac Ash or "+12 g oltre l'obiettivo" in apricot on the right; an 8 dp rail in the macro colour on a Raised Aubergine track, with a 3 dp ink end mark when over. Meal rows repeat the composition as a 4 dp band from the same rail. The nutrient strip shows only nutrients known for the day, caption name over body-strong tabular value, sodium riding under salt, partial sums prefixed "≥".
 
 ### Nutrient table (Conferma)
 EU declaration order; names in body-strong, sub-rows ("di cui saturi", "di cui zuccheri", kJ) indented 14 dp in body-small Lilac Ash; values right-aligned and tabular with the unit in caption; Faint Rule between rows, a 2 dp ink rule under the header; the fixed "Fonte" column of provenance marks on the right, and a legend underneath. Flagged rows tint Apricot Wash when read-only.
 
 ### Charts
 - **Shelf chart ("la mensola"):** each day is a column stacked in the jar's layer order (at most 28 dp wide, 3 dp top corner), Faint Rule gridlines, Dusk Ash axis, the dashed goal line with its legend ("obiettivo 2.400 kcal"); tapping a column dims the others to 45% and writes its reading above the plot.
-- **Trend chart (weight):** raw weighings as 2.5 dp Dusk Ash dots, the moving average as a 2.5 dp semola line with round joins.
+- **Trend chart (weight):** a real time axis over the chosen period (30, 90, 180 or 365 days to today, or from the first weighing), ticked like the shelf: up to six weeks every seventh day counted back from the end, with the month where it changes; beyond that the first of each month, with the year where it changes; today always, in strong ink. Each kept tick draws a Faint Rule vertical; the value axis runs on round gridlines (1/2/5 step) at least 1 kg (2 lb) wide. Weighings are 3 dp Dusk Ash dots on their day, the moving average a 2.5 dp semola line with round joins ending in a 5 dp semola dot ringed in the ground: the plate's figure. Tapping the plot selects the nearest weighing (a Dusk Ash guide, a ringed ink dot, the other dots at 45%) and writes its reading above the plot ("mer 25 nov · 72,4 kg · media 72,7 kg"). A period without weighings shows "Nessuna pesata in questo periodo." between hairline rules.
 - **Split bar:** a 14 dp, 8 dp-cornered bar of energy shares with swatch labels underneath.
 
 ### Scanner viewfinder
@@ -510,7 +510,7 @@ Camera chrome is theme-independent: mozzarella icons and labels on black, 48 dp 
 - **Do** divide content with hairline rules and tone steps; use a card only for a tonal summary block on a detail screen.
 - **Do** route every press through the shared pressable (ripple, 0.97 spring scale, haptic where it confirms an action) and keep state transitions between 150 and 250 ms.
 - **Do** honour "Rimuovi animazioni": springs and timings drop to zero duration and the jar's layers cut to place.
-- **Do** state over-goal values neutrally ("kcal oltre l'obiettivo") and flag suspect values in apricot without correcting them.
+- **Do** state over-goal values neutrally ("kcal oltre l'obiettivo", the macro rows' over status in apricot, the jar's hatch) and flag suspect values in apricot without correcting them.
 
 ### Don't:
 - **Don't** add box shadows or Material elevation to any surface; raise by tone.
