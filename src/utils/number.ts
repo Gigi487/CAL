@@ -27,3 +27,25 @@ export function niceScale(v: number): { max: number; ticks: number[] } {
   for (let t = 0; t <= max + step / 2; t += step) ticks.push(Math.round(t * 1000) / 1000);
   return { max, ticks };
 }
+
+/**
+ * Round axis for values that do not start at zero (body weight): at least `minSpan`
+ * wide so day-to-day noise is not blown up, a little air above and below the data,
+ * and a handful of gridlines on a 1/2/5 step.
+ */
+export function niceRange(lo: number, hi: number, minSpan = 1): { min: number; max: number; ticks: number[] } {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { min: 0, max: 1, ticks: [0, 1] };
+  const span = Math.max(hi - lo, minSpan, 1e-6);
+  const mid = (lo + hi) / 2;
+  const a = Math.min(lo, mid - span / 2) - span * 0.1;
+  const b = Math.max(hi, mid + span / 2) + span * 0.1;
+  const rough = (b - a) / 4;
+  const pow = 10 ** Math.floor(Math.log10(rough));
+  const n = rough / pow;
+  const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
+  const min = Math.floor(a / step + 1e-9) * step;
+  const max = Math.ceil(b / step - 1e-9) * step;
+  const ticks: number[] = [];
+  for (let t = min; t <= max + step / 2; t += step) ticks.push(Math.round(t * 1000) / 1000);
+  return { min: Math.round(min * 1000) / 1000, max: Math.round(max * 1000) / 1000, ticks };
+}

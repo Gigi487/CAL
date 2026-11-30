@@ -12,13 +12,41 @@ import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import type { WeightEntry } from '@/types/domain';
-import { addDays, timeKey, todayKey } from '@/utils/date';
+import { addDays, diffDays, fromDateKey, timeKey, toDateKey, todayKey } from '@/utils/date';
 import { Button, Chip, ChipRow, ConfirmDialog, EmptyState, Field, ListRow, NumberField, Screen, SectionTitle, Sheet, TopBar, Txt } from '@/components/ui';
-import { TrendChart } from '@/components/charts/Charts';
+import { TrendChart, type TrendPoint, type TrendTick } from '@/components/charts/Charts';
 import { CalendarSheet } from '@/components/meals/DayNavigator';
 import { usePastDayWarning } from '@/components/meals/PastDayConfirm';
 
 const RANGES = [30, 90, 180, 365, 0] as const;
+
+/** The first of the month `offset` months after the one holding `key`. */
+const monthStart = (key: string, offset = 0) => {
+  const d = fromDateKey(key);
+  return toDateKey(new Date(d.getFullYear(), d.getMonth() + offset, 1, 12));
+};
+
+/**
+ * Time axis of the weight chart. Up to ~6 weeks: every seventh day counted back from the
+ * end, with the month where it changes. Longer: the first of each month, with the year
+ * where it changes. Today is always a tick.
+ */
+function timeTicks(start: string, end: string, today: string, locale: string, todayWord: string): TrendTick[] {
+  const month = (d: string) => fromDateKey(d).toLocaleDateString(locale, { month: 'short' }).replace('.', '');
+  const day = (d: string) => String(fromDateKey(d).getDate());
+  const out: TrendTick[] = [];
+  if (diffDays(end, start) <= 45) {
+    for (let d = end; d >= start; d = addDays(d, -7)) {
+      out.push(d === today ? { x: dayNumber(d), primary: day(d), secondary: todayWord, strong: true } : { x: dayNumber(d), primary: day(d), secondary: month(d), group: d.slice(0, 7) });
+    }
+    return out;
+  }
+  for (let m = monthStart(start) < start ? monthStart(start, 1) : start; m <= end; m = monthStart(m, 1)) {
+    out.push({ x: dayNumber(m), primary: month(m), secondary: m.slice(0, 4), group: m.slice(0, 4) });
+  }
+  if (today >= start && today <= end) out.push({ x: dayNumber(today), primary: todayWord, strong: true });
+  return out;
+}
 
 function WeightSheet({ visible, entry, onClose }: { visible: boolean; entry: WeightEntry | null; onClose: () => void }) {
   const { t } = useT();
@@ -75,7 +103,7 @@ function WeightForm({ entry, onClose }: { entry: WeightEntry | null; onClose: ()
 export default function WeightScreen() {
   const { c, radius } = useTheme();
   const { t } = useT();
-  const { bodyWeight, num, shortDate, dayLabel, weightUnit } = useFormat();
+  const { bodyWeight, num, dayLabel, weightUnit, locale } = useFormat();
   const params = useLocalSearchParams<{ add?: string }>();
   const entries = useWeights();
   const [range, setRange] = useState<(typeof RANGES)[number]>(90);
@@ -83,13 +111,44 @@ export default function WeightScreen() {
   const [toDelete, setToDelete] = useState<WeightEntry | null>(null);
   const deleteWarning = usePastDayWarning(toDelete?.date ?? null);
 
-  const visible = useMemo(() => (range === 0 ? entries : entries.filter((e) => e.date >= addDays(todayKey(), -range))), [entries, range]);
   const avg = useMemo(() => movingAverage(entries), [entries]);
   const trend = useMemo(() => weightTrend(entries), [entries]);
   const latest = entries[entries.length - 1];
   const first = entries[0];
   const conv = (kg: number) => (weightUnit === 'lb' ? kgToLb(kg) : kg);
   const latestAvg = avg[avg.length - 1];
+
+  // The chart spans the chosen period up to today; "Vedi tutto" starts at the first weigh-in.
+  const chart = useMemo(() => {
+    const today = todayKey();
+    const lastDate = entries[entries.length - 1]?.date ?? today;
+    const end = lastDate > today ? lastDate : today;
+    const firstDate = entries[0]?.date ?? end;
+    const start = range === 0 ? (firstDate < addDays(end, -6) ? firstDate : addDays(end, -6)) : addDays(today, -range);
+    const inPeriod = (d: string) => d >= start && d <= end;
+    const avgByDate = new Map(avg.map((a) => [a.date, a.value]));
+    const dayName = (d: string) => {
+      const name = fromDateKey(d).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+      return d === today ? `${t('common.today')}, ${name}` : name;
+    };
+    const points: TrendPoint[] = entries.filter((e) => inPeriod(e.date)).map((e) => {
+      const mean = avgByDate.get(e.date);
+      return {
+        key: e.id,
+        x: dayNumber(e.date),
+        y: conv(e.weightKg),
+        label: [dayName(e.date), bodyWeight(e.weightKg), mean != null ? t('weight.readoutAverage', { value: bodyWeight(mean) }) : null].filter(Boolean).join(' · '),
+      };
+    });
+    return {
+      points,
+      average: avg.filter((a) => inPeriod(a.date)).map((a) => ({ x: dayNumber(a.date), y: conv(a.value) })),
+      domain: [dayNumber(start), dayNumber(end)] as [number, number],
+      ticks: timeTicks(start, end, today, locale, t('progress.todayTick')),
+    };
+    // conv only depends on weightUnit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries, avg, range, locale, weightUnit, bodyWeight, t]);
 
   return (
     <Screen
@@ -121,11 +180,23 @@ export default function WeightScreen() {
             ))}
           </ChipRow>
           <View style={styles.gutter}>
-            <TrendChart
-              points={visible.map((e) => ({ x: dayNumber(e.date), y: conv(e.weightKg), label: shortDate(e.date) }))}
-              average={avg.filter((a) => visible.some((v) => v.date === a.date)).map((a) => ({ x: dayNumber(a.date), y: conv(a.value), label: shortDate(a.date) }))}
-              format={(v) => num(v, 1)}
-            />
+            {chart.points.length > 0 ? (
+              <TrendChart
+                points={chart.points}
+                average={chart.average}
+                domain={chart.domain}
+                ticks={chart.ticks}
+                minSpan={weightUnit === 'lb' ? 2 : 1}
+                format={(v) => num(v, 1)}
+                accessibilityLabel={t('weight.trend')}
+              />
+            ) : (
+              <View style={[styles.emptyRange, { borderColor: c.line }]}>
+                <Txt variant="body" tone="ink2" align="center">
+                  {t('weight.emptyRange')}
+                </Txt>
+              </View>
+            )}
             <Txt variant="bodySmall" tone="ink2" style={styles.note}>
               {t('weight.note')}
             </Txt>
@@ -170,6 +241,7 @@ const styles = StyleSheet.create({
   plate: { marginHorizontal: 20, padding: 20, gap: 4 },
   ranges: { paddingVertical: 8 },
   note: { marginTop: 8 },
+  emptyRange: { height: 160, marginTop: 24, justifyContent: 'center', paddingHorizontal: 24, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   sheet: { paddingHorizontal: 20, gap: 12 },
   chips: { paddingHorizontal: 0 },
 });

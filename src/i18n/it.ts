@@ -475,6 +475,8 @@ export const it = {
     trendDown: 'In leggero calo',
     trendUp: 'In leggero aumento',
     note: 'Le variazioni da un giorno all\'altro dipendono soprattutto da acqua e digestione: guarda la media.',
+    readoutAverage: 'media {{value}}',
+    emptyRange: 'Nessuna pesata in questo periodo.',
     deleteConfirm: 'Eliminare questa misurazione?',
   },
   goals: {
@@ -649,6 +651,7 @@ export const it = {
     title: 'Notifiche',
     help: 'Tutte facoltative. Puoi cambiarle o spegnerle in qualsiasi momento.',
     meals: 'Promemoria pasti',
+    mealsOnlyIfEmpty: 'Arriva solo se a quell\'ora il pasto non ha ancora nessun alimento.',
     water: 'Promemoria acqua',
     waterEvery: 'Ogni',
     waterFrom: 'Dalle',

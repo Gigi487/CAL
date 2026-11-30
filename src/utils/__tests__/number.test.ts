@@ -1,4 +1,4 @@
-import { formatNumber, niceScale } from '../number';
+import { formatNumber, niceRange, niceScale } from '../number';
 import { parseLocaleNumber } from '../text';
 import { addDays, dateRange, isValidDateKey, isValidTimeKey, startOfWeek, toDateKey } from '../date';
 
@@ -47,5 +47,23 @@ describe('niceScale', () => {
   it('never returns an empty axis', () => {
     expect(niceScale(0)).toEqual({ max: 1, ticks: [0, 1] });
     expect(niceScale(Number.NaN).max).toBe(1);
+  });
+});
+
+describe('niceRange', () => {
+  it('frames body weight on round values with some air', () => {
+    expect(niceRange(72.4, 72.9, 1)).toEqual({ min: 72, max: 73.5, ticks: [72, 72.5, 73, 73.5] });
+    expect(niceRange(68.2, 81.7, 1)).toEqual({ min: 65, max: 85, ticks: [65, 70, 75, 80, 85] });
+  });
+
+  it('keeps a minimum span for a flat series', () => {
+    const r = niceRange(72, 72, 1);
+    expect(r.max - r.min).toBeGreaterThanOrEqual(1);
+    expect(r.min).toBeLessThan(72);
+    expect(r.max).toBeGreaterThan(72);
+  });
+
+  it('never returns an empty axis', () => {
+    expect(niceRange(Infinity, -Infinity)).toEqual({ min: 0, max: 1, ticks: [0, 1] });
   });
 });

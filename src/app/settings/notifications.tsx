@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { t as translate, useT } from '@/i18n';
+import { useT } from '@/i18n';
 import { MAX_WATER_REMINDERS, rescheduleAll } from '@/services/notifications';
+import { loggedMeals, notificationCopy } from '@/services/reminders';
 import { useAppStore, useSettings } from '@/stores/app';
 import { toast, toastError } from '@/stores/toast';
 import type { MealType, NotificationPreferences } from '@/types/domain';
@@ -29,12 +30,7 @@ export default function NotificationsScreen() {
     setSaving(true);
     try {
       update({ notifications: prefs });
-      const count = await rescheduleAll(prefs, {
-        meal: (m) => ({ title: translate('notifications.content.mealTitle', { meal: translate(`meals.${m}`) }), body: translate('notifications.content.mealBody') }),
-        water: { title: translate('notifications.content.waterTitle'), body: translate('notifications.content.waterBody') },
-        weight: { title: translate('notifications.content.weightTitle'), body: translate('notifications.content.weightBody') },
-        summary: { title: translate('notifications.content.summaryTitle'), body: translate('notifications.content.summaryBody') },
-      });
+      const count = await rescheduleAll(prefs, notificationCopy(), loggedMeals());
       setDenied(count < 0);
       if (count >= 0) toast(t('notifications.scheduled', { count }));
     } catch (e) {
@@ -56,24 +52,29 @@ export default function NotificationsScreen() {
       <SectionTitle title={t('notifications.meals')} />
       <ToggleRow label={t('notifications.meals')} value={prefs.mealReminders.enabled} onChange={(enabled) => set({ mealReminders: { ...prefs.mealReminders, enabled } })} />
       {prefs.mealReminders.enabled ? (
-        <View style={[styles.gutter, styles.grid]}>
-          {MEALS.map((m) => {
-            const v = prefs.mealReminders.times[m] ?? '';
-            return (
-              <Field
-                key={m}
-                label={t(`meals.${m}`)}
-                value={v}
-                placeholder="—"
-                onChangeText={(time) => set({ mealReminders: { ...prefs.mealReminders, times: { ...prefs.mealReminders.times, [m]: time || undefined } } })}
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                error={v && !isValidTimeKey(v) ? 'HH:MM' : null}
-                style={styles.half}
-              />
-            );
-          })}
-        </View>
+        <>
+          <View style={[styles.gutter, styles.grid]}>
+            {MEALS.map((m) => {
+              const v = prefs.mealReminders.times[m] ?? '';
+              return (
+                <Field
+                  key={m}
+                  label={t(`meals.${m}`)}
+                  value={v}
+                  placeholder="—"
+                  onChangeText={(time) => set({ mealReminders: { ...prefs.mealReminders, times: { ...prefs.mealReminders.times, [m]: time || undefined } } })}
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={5}
+                  error={v && !isValidTimeKey(v) ? 'HH:MM' : null}
+                  style={styles.half}
+                />
+              );
+            })}
+          </View>
+          <Txt variant="caption" tone="ink3" style={[styles.gutter, styles.mt]}>
+            {t('notifications.mealsOnlyIfEmpty')}
+          </Txt>
+        </>
       ) : null}
 
       <SectionTitle title={t('notifications.water')} />

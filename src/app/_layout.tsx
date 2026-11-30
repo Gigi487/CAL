@@ -21,6 +21,7 @@ import migrations from '@/database/migrations/migrations';
 import { seedGenericFoods } from '@/database/seed';
 import { setAISettingsResolver } from '@/services/ai/client';
 import { configureNotifications } from '@/services/notifications';
+import { startReminderSync } from '@/services/reminders';
 import { useAppStore } from '@/stores/app';
 import { ThemeProvider, useTheme } from '@/theme';
 import { NAV_HEIGHT } from '@/theme/tokens';
@@ -106,6 +107,7 @@ function Bootstrap({ children }: { children: ReactNode }) {
         return { aiProvider: s?.aiProvider ?? null, aiModel: s?.aiModel ?? null };
       });
       void configureNotifications();
+      startReminderSync();
       // One-time synchronisation with an external system (the database) after migrations.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setReady(true);

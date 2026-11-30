@@ -440,6 +440,8 @@ export const en: Dictionary = {
     trendDown: 'Slightly down',
     trendUp: 'Slightly up',
     note: 'Day-to-day changes are mostly water and digestion: look at the average.',
+    readoutAverage: 'average {{value}}',
+    emptyRange: 'No weigh-ins in this period.',
     deleteConfirm: 'Delete this measurement?',
   },
   goals: {
@@ -592,6 +594,7 @@ export const en: Dictionary = {
     title: 'Notifications',
     help: 'All optional. Change or turn them off at any time.',
     meals: 'Meal reminders',
+    mealsOnlyIfEmpty: 'Only sent if the meal is still empty at that time.',
     water: 'Water reminders',
     waterEvery: 'Every',
     waterFrom: 'From',

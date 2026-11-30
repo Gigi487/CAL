@@ -1,5 +1,5 @@
 import { bucketize, movingAverage, periodStats, weightTrend } from '../stats';
-import { waterTimes } from '../notifications';
+import { MEAL_REMINDER_DAYS, planMealReminders, waterTimes } from '../notifications';
 import { computeInsights } from '../insights';
 import type { DailySummary, MealWithEntries } from '@/types/domain';
 
@@ -79,6 +79,28 @@ describe('notifications schedule', () => {
     ]);
     expect(waterTimes({ enabled: true, everyMinutes: 30, from: '08:00', to: '22:00' })).toHaveLength(6);
     expect(waterTimes({ enabled: true, everyMinutes: 60, from: '20:00', to: '08:00' })).toEqual([]);
+  });
+
+  const meals = { enabled: true, times: { breakfast: '08:00', lunch: '13:00', dinner: '20:00' } };
+  const now = new Date(2026, 10, 30, 12, 0);
+
+  it('plans one dated meal reminder per meal and day, from now on', () => {
+    const plan = planMealReminders(meals, () => false, now);
+    expect(plan).toHaveLength(3 * MEAL_REMINDER_DAYS - 1);
+    // Breakfast at 08:00 has already passed today.
+    expect(plan.slice(0, 3).map((p) => p.id)).toEqual(['meal:2026-11-30:lunch:1300', 'meal:2026-11-30:dinner:2000', 'meal:2026-12-01:breakfast:0800']);
+    expect(plan[0].at).toEqual(new Date(2026, 10, 30, 13, 0));
+  });
+
+  it('skips the reminder of a meal that is already logged', () => {
+    const plan = planMealReminders(meals, (date, meal) => date === '2026-11-30' && meal === 'lunch', now);
+    expect(plan.map((p) => p.id)).not.toContain('meal:2026-11-30:lunch:1300');
+    expect(plan.map((p) => p.id)).toContain('meal:2026-12-01:lunch:1300');
+  });
+
+  it('plans nothing when meal reminders are off or times are invalid', () => {
+    expect(planMealReminders({ ...meals, enabled: false }, () => false, now)).toEqual([]);
+    expect(planMealReminders({ enabled: true, times: { lunch: '25:00' } }, () => false, now)).toEqual([]);
   });
 });
 

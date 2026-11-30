@@ -102,7 +102,8 @@ export function MacroRows({ totals, goals, style }: { totals: NutrientValues; go
     <View style={style}>
       {rows.map((r) => {
         const prog = goalProgress(totals[r.key], r.goal);
-        const status = prog.over > 0 ? t('common.over', { value: `${grams(prog.over)} g` }) : t('common.missing', { value: `${grams(prog.remaining)} g` });
+        const isOver = prog.over > 0;
+        const status = isOver ? t('common.over', { value: `${grams(prog.over)} g` }) : t('common.missing', { value: `${grams(prog.remaining)} g` });
         return (
           <View key={r.key} style={styles.macroRow} accessible accessibilityLabel={`${t(`nutrients.${r.key}`)} ${grams(prog.consumed)} ${t('common.of')} ${grams(r.goal)} g, ${prog.percent}%, ${status}`}>
             <View style={styles.macroName}>
@@ -119,7 +120,8 @@ export function MacroRows({ totals, goals, style }: { totals: NutrientValues; go
                   </Txt>
                   {` / ${grams(r.goal)} g · ${prog.percent}%`}
                 </Txt>
-                <Txt variant="bodySmall" tone="ink2" tabular>
+                {/* Past the goal the status reads in orange, so it stands out from "mancano". */}
+                <Txt variant="bodySmall" tone="ink2" color={isOver ? c.warning : undefined} tabular>
                   {status}
                 </Txt>
               </View>

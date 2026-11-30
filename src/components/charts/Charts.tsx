@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '@/theme';
-import { niceScale } from '@/utils/number';
+import { niceRange, niceScale } from '@/utils/number';
 import { fonts } from '@/theme/tokens';
 import { Txt } from '@/components/ui';
 
@@ -199,57 +199,167 @@ function layoutTicks(columns: ShelfColumn[], slot: number, axisFont: number): Ma
   return out;
 }
 
-export interface LinePoint {
+export interface TrendPoint {
+  key: string;
+  /** Day number (days since the epoch): the x axis is time, not the order of the points. */
   x: number;
   y: number;
+  /** Reading shown above the plot when the point is selected. */
   label: string;
 }
 
-/** Weight over time: thin raw points, the moving average as the main line. */
-export function TrendChart({ points, average, height = 180, format }: { points: LinePoint[]; average: LinePoint[]; height?: number; format: (v: number) => string }) {
+export interface TrendTick {
+  /** Day number of the tick. */
+  x: number;
+  primary: string;
+  secondary?: string | null;
+  /** As in the shelf chart: the lower line shows only where the group changes (month, year). */
+  group?: string;
+  /** Today: always kept, set in strong ink. */
+  strong?: boolean;
+}
+
+/** Room above the top gridline and below the lowest, so labels and dots are not clipped. */
+const TREND_TOP = 10;
+const TREND_BOTTOM = 8;
+/** Horizontal room inside the plot so the first and last dots clear the axis and the gutter. */
+const TREND_INSET = 10;
+
+/**
+ * Weight over time on a real time axis: the period runs from `domain[0]` to `domain[1]`
+ * (days), each weigh-in is a dot on its day, the moving average is the semola line and
+ * its last point (the figure on the plate) is marked. Tap the plot to read the nearest
+ * weigh-in above it.
+ */
+export function TrendChart({
+  points,
+  average,
+  domain,
+  ticks,
+  height = 180,
+  minSpan = 1,
+  format,
+  accessibilityLabel,
+}: {
+  points: TrendPoint[];
+  average: { x: number; y: number }[];
+  domain: [number, number];
+  ticks: TrendTick[];
+  height?: number;
+  /** Smallest value range the axis shows (1 kg), so a flat week is not drawn as a cliff. */
+  minSpan?: number;
+  format: (v: number) => string;
+  accessibilityLabel?: string;
+}) {
   const { c } = useTheme();
   const { axisFont, axisW } = useAxis();
   const [width, setWidth] = useState(0);
-  const { minX, maxX, minY, maxY } = useMemo(() => {
-    const xs = points.map((p) => p.x);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const scale = useMemo(() => {
     const ys = [...points, ...average].map((p) => p.y);
-    const lo = Math.min(...ys);
-    const hi = Math.max(...ys);
-    const pad = Math.max(0.5, (hi - lo) * 0.15);
-    return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: lo - pad, maxY: hi + pad };
-  }, [points, average]);
+    return niceRange(Math.min(...ys), Math.max(...ys), minSpan);
+  }, [points, average, minSpan]);
+  const [x0, x1] = domain;
+  const left = axisW + TREND_INSET;
+  const plotW = Math.max(1, width - TREND_INSET - left);
+  const sx = (x: number) => (x1 <= x0 ? left + plotW / 2 : left + ((x - x0) / (x1 - x0)) * plotW);
+  const sy = (y: number) => TREND_TOP + (1 - (y - scale.min) / (scale.max - scale.min || 1)) * (height - TREND_TOP - TREND_BOTTOM);
+  const tickArea = axisFont * 2 + 14;
+  const kept = useMemo(() => layoutTrendTicks(ticks, (x) => (x1 <= x0 ? 0.5 : (x - x0) / (x1 - x0)), plotW, axisFont), [ticks, x0, x1, plotW, axisFont]);
+
+  // A new period brings other points: a selection that is no longer drawn is dropped.
+  const sel = selectedKey != null ? (points.find((p) => p.key === selectedKey) ?? null) : null;
   if (points.length === 0) return null;
-  const plotW = Math.max(1, width - axisW - 8);
-  const sx = (x: number) => axisW + (maxX === minX ? plotW / 2 : ((x - minX) / (maxX - minX)) * plotW);
-  const sy = (y: number) => 8 + (1 - (y - minY) / (maxY - minY || 1)) * (height - 16);
-  const path = (list: LinePoint[]) => list.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
-  const ticks = [minY + (maxY - minY) * 0.15, (minY + maxY) / 2, maxY - (maxY - minY) * 0.15];
+
+  const onPress = (e: GestureResponderEvent) => {
+    const x = e.nativeEvent.locationX;
+    const nearest = points.reduce((best, p) => (Math.abs(sx(p.x) - x) < Math.abs(sx(best.x) - x) ? p : best));
+    setSelectedKey((k) => (k === nearest.key ? null : nearest.key));
+  };
+
+  const line = average.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join('');
+  const last = average[average.length - 1];
+  const plotBottom = height - TREND_BOTTOM;
+
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: height + axisFont + 10 }} accessibilityRole="image">
-      {width > 0 ? (
-        <Svg width={width} height={height + axisFont + 10}>
-          {ticks.map((tk) => (
-            <G key={tk}>
-              <Line x1={axisW} x2={width} y1={sy(tk)} y2={sy(tk)} stroke={c.lineSoft} />
-              <SvgText x={axisW - 6} y={sy(tk) + 4} fontSize={axisFont} fontFamily={fonts.medium} fill={c.ink3} textAnchor="end">
-                {format(tk)}
-              </SvgText>
-            </G>
-          ))}
-          {points.map((p) => (
-            <Circle key={`p${p.x}-${p.y}`} cx={sx(p.x)} cy={sy(p.y)} r={2.5} fill={c.ink3} />
-          ))}
-          {average.length > 1 ? <Path d={path(average)} stroke={c.semola} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
-          <SvgText x={axisW} y={height + axisFont + 6} fontSize={axisFont} fontFamily={fonts.medium} fill={c.ink3}>
-            {points[0].label}
-          </SvgText>
-          <SvgText x={width - 4} y={height + axisFont + 6} fontSize={axisFont} fontFamily={fonts.medium} fill={c.ink3} textAnchor="end">
-            {points[points.length - 1].label}
-          </SvgText>
-        </Svg>
-      ) : null}
+    <View>
+      <View style={styles.readout}>
+        <Txt variant="bodySmall" tone="ink2" tabular numberOfLines={1}>
+          {sel ? sel.label : ' '}
+        </Txt>
+      </View>
+      <Pressable onLayout={(e) => setWidth(e.nativeEvent.layout.width)} onPress={onPress} accessibilityRole="image" accessibilityLabel={accessibilityLabel} style={{ height: height + tickArea }}>
+        {width > 0 ? (
+          <Svg width={width} height={height + tickArea}>
+            {scale.ticks.map((tk) => (
+              <G key={`y${tk}`}>
+                <Line x1={axisW} x2={width} y1={sy(tk)} y2={sy(tk)} stroke={c.lineSoft} strokeWidth={1} />
+                <SvgText x={axisW - 6} y={sy(tk) + 4} fontSize={axisFont} fontFamily={fonts.medium} fill={c.ink3} textAnchor="end">
+                  {format(tk)}
+                </SvgText>
+              </G>
+            ))}
+            {kept.map((tk) => {
+              const x = left + tk.at * plotW;
+              const tx = Math.min(Math.max(x, axisW + tk.w / 2), width - tk.w / 2);
+              const color = tk.strong ? c.ink : c.ink3;
+              const font = tk.strong ? fonts.bold : fonts.medium;
+              return (
+                <G key={`x${tk.x}`}>
+                  <Line x1={x} x2={x} y1={TREND_TOP} y2={plotBottom} stroke={c.lineSoft} strokeWidth={1} />
+                  <SvgText x={tx} y={height + axisFont + 4} fontSize={axisFont} fontFamily={font} fill={color} textAnchor="middle">
+                    {tk.primary}
+                  </SvgText>
+                  {tk.secondary ? (
+                    <SvgText x={tx} y={height + axisFont * 2 + 7} fontSize={axisFont} fontFamily={font} fill={color} textAnchor="middle">
+                      {tk.secondary}
+                    </SvgText>
+                  ) : null}
+                </G>
+              );
+            })}
+            {sel ? <Line x1={sx(sel.x)} x2={sx(sel.x)} y1={TREND_TOP} y2={plotBottom} stroke={c.ink3} strokeWidth={1} /> : null}
+            {points.map((p) => (
+              <Circle key={p.key} cx={sx(p.x)} cy={sy(p.y)} r={3} fill={c.ink3} opacity={sel && sel.key !== p.key ? 0.45 : 1} />
+            ))}
+            {average.length > 1 ? <Path d={line} stroke={c.semola} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
+            {last ? <Circle cx={sx(last.x)} cy={sy(last.y)} r={5} fill={c.semola} stroke={c.ground} strokeWidth={2} /> : null}
+            {sel ? <Circle cx={sx(sel.x)} cy={sy(sel.y)} r={5} fill={c.ink} stroke={c.ground} strokeWidth={2} /> : null}
+          </Svg>
+        ) : null}
+      </Pressable>
     </View>
   );
+}
+
+/**
+ * Which time ticks to draw: today first, then the others from the most recent backwards,
+ * each kept only if it clears those already placed; the group label (month, year) shows
+ * where it changes along the kept ticks. `at` is the tick's position across the plot (0..1).
+ */
+function layoutTrendTicks(
+  ticks: TrendTick[],
+  at: (x: number) => number,
+  plotW: number,
+  axisFont: number,
+): { x: number; at: number; primary: string; secondary: string | null; w: number; strong: boolean }[] {
+  if (plotW <= 1) return [];
+  const textW = (text?: string | null) => (text ? text.length * axisFont * 0.62 : 0);
+  const candidates = ticks
+    .map((tk) => ({ tk, at: at(tk.x), w: Math.max(textW(tk.primary), textW(tk.secondary)) }))
+    .filter((t) => t.at >= -0.001 && t.at <= 1.001)
+    .sort((a, b) => Number(!!b.tk.strong) - Number(!!a.tk.strong) || b.tk.x - a.tk.x);
+  const kept: typeof candidates = [];
+  for (const cand of candidates) {
+    if (kept.every((k) => Math.abs(k.at - cand.at) * plotW >= (k.w + cand.w) / 2 + 8)) kept.push(cand);
+  }
+  kept.sort((a, b) => a.tk.x - b.tk.x);
+  let lastGroup: string | undefined;
+  return kept.map(({ tk, at: pos, w }) => {
+    const showSecondary = tk.group == null || tk.group !== lastGroup;
+    if (tk.group != null) lastGroup = tk.group;
+    return { x: tk.x, at: pos, primary: tk.primary, secondary: showSecondary ? (tk.secondary ?? null) : null, w, strong: !!tk.strong };
+  });
 }
 
 /** 100% bar of energy shares (protein / carbs / fat) with labels underneath. */

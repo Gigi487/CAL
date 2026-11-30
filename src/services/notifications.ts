@@ -2,23 +2,36 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import type { MealType, NotificationPreferences } from '@/types/domain';
-import { minutesOfDay } from '@/utils/date';
+import { addDays, fromDateKey, isValidTimeKey, minutesOfDay, toDateKey } from '@/utils/date';
 
 /**
  * Local notifications only. Everything is opt-in and rescheduled from scratch when
  * preferences change, so there are never duplicates. Water reminders are capped so
  * the app never becomes noisy.
+ *
+ * Meal reminders are dated, one per meal and day for the next MEAL_REMINDER_DAYS days,
+ * instead of a daily repeat: a reminder is for a meal that was forgotten, so the one for
+ * a meal that already has an entry is cancelled, and syncMealReminders() keeps the
+ * window rolling each time the app opens or the diary changes.
  */
 
 export const MAX_WATER_REMINDERS = 6;
+export const MEAL_REMINDER_DAYS = 30;
 const CHANNEL = 'reminders';
 
-type Copy = {
+const MEAL_PREFIX = 'meal:';
+/** Identifiers this version schedules; anything else was scheduled by an older version. */
+const OWN_PREFIXES = [MEAL_PREFIX, 'water:', 'weight', 'summary'];
+
+export type NotificationCopy = {
   meal: (meal: MealType) => { title: string; body: string };
   water: { title: string; body: string };
   weight: { title: string; body: string };
   summary: { title: string; body: string };
 };
+
+/** Whether the diary already holds an entry for that meal on that day. */
+export type MealLogged = (date: string, meal: MealType) => boolean;
 
 let configured = false;
 
@@ -68,7 +81,75 @@ export function waterTimes(prefs: NotificationPreferences['water']): { hour: num
   return out;
 }
 
-export async function rescheduleAll(prefs: NotificationPreferences, copy: Copy): Promise<number> {
+export interface PlannedMealReminder {
+  /** Day, meal and time: a changed time is a different reminder. */
+  id: string;
+  date: string;
+  meal: MealType;
+  at: Date;
+}
+
+/** Meals that have a valid reminder time. */
+const mealTimes = (prefs: NotificationPreferences['mealReminders']) =>
+  (Object.entries(prefs.times) as [MealType, string | undefined][]).filter((e): e is [MealType, string] => !!e[1] && isValidTimeKey(e[1]));
+
+/**
+ * The meal reminders that should be scheduled: one per meal with a time, for each of the
+ * next MEAL_REMINDER_DAYS days, skipping times already past and meals already logged.
+ */
+export function planMealReminders(prefs: NotificationPreferences['mealReminders'], isLogged: MealLogged, now: Date = new Date()): PlannedMealReminder[] {
+  if (!prefs.enabled) return [];
+  const times = mealTimes(prefs);
+  const today = toDateKey(now);
+  const out: PlannedMealReminder[] = [];
+  for (let i = 0; i < MEAL_REMINDER_DAYS; i++) {
+    const date = addDays(today, i);
+    const day = fromDateKey(date);
+    for (const [meal, time] of times) {
+      const { hour, minute } = hm(time);
+      const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute, 0, 0);
+      if (at.getTime() <= now.getTime() || isLogged(date, meal)) continue;
+      out.push({ id: `${MEAL_PREFIX}${date}:${meal}:${time.replace(':', '')}`, date, meal, at });
+    }
+  }
+  return out;
+}
+
+/** True when a reminder scheduled by an older version (a daily meal repeat) is still pending. */
+export async function hasLegacyReminders(): Promise<boolean> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  return scheduled.some((r) => !OWN_PREFIXES.some((p) => r.identifier.startsWith(p)));
+}
+
+/**
+ * Brings the scheduled meal reminders in line with the plan: cancels those whose meal has
+ * since been logged (or that are no longer wanted) and adds the days that entered the window.
+ */
+export async function syncMealReminders(prefs: NotificationPreferences, copy: NotificationCopy['meal'], isLogged: MealLogged): Promise<void> {
+  const planned = planMealReminders(prefs.mealReminders, isLogged);
+  const wanted = new Set(planned.map((p) => p.id));
+  const kept = new Set<string>();
+  for (const req of await Notifications.getAllScheduledNotificationsAsync()) {
+    if (!req.identifier.startsWith(MEAL_PREFIX)) continue;
+    if (wanted.has(req.identifier)) kept.add(req.identifier);
+    else await Notifications.cancelScheduledNotificationAsync(req.identifier);
+  }
+  for (const p of planned) {
+    if (kept.has(p.id)) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: p.id,
+      content: copy(p.meal),
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: p.at, channelId: CHANNEL },
+    });
+  }
+}
+
+/**
+ * Cancels everything and schedules the reminders the preferences ask for. Returns how many
+ * reminders are set up (a meal counts once, however many days ahead it is scheduled), or
+ * -1 when the permission is denied.
+ */
+export async function rescheduleAll(prefs: NotificationPreferences, copy: NotificationCopy, isLogged: MealLogged): Promise<number> {
   await configureNotifications();
   await Notifications.cancelAllScheduledNotificationsAsync();
   const anyEnabled = prefs.mealReminders.enabled || prefs.water.enabled || prefs.weight.enabled || prefs.dailySummary.enabled;
@@ -76,8 +157,9 @@ export async function rescheduleAll(prefs: NotificationPreferences, copy: Copy):
   if (!(await ensurePermission())) return -1;
 
   let count = 0;
-  const daily = async (content: { title: string; body: string }, time: { hour: number; minute: number }) => {
+  const daily = async (identifier: string, content: { title: string; body: string }, time: { hour: number; minute: number }) => {
     await Notifications.scheduleNotificationAsync({
+      identifier,
       content: { title: content.title, body: content.body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: time.hour, minute: time.minute, channelId: CHANNEL },
     });
@@ -85,15 +167,16 @@ export async function rescheduleAll(prefs: NotificationPreferences, copy: Copy):
   };
 
   if (prefs.mealReminders.enabled) {
-    for (const [meal, time] of Object.entries(prefs.mealReminders.times) as [MealType, string | undefined][]) {
-      if (time) await daily(copy.meal(meal), hm(time));
-    }
+    await syncMealReminders(prefs, copy.meal, isLogged);
+    count += mealTimes(prefs.mealReminders).length;
   }
   if (prefs.water.enabled) {
-    for (const t of waterTimes(prefs.water)) await daily(copy.water, t);
+    const times = waterTimes(prefs.water);
+    for (let i = 0; i < times.length; i++) await daily(`water:${i}`, copy.water, times[i]);
   }
   if (prefs.weight.enabled) {
     await Notifications.scheduleNotificationAsync({
+      identifier: 'weight',
       content: copy.weight,
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
@@ -105,6 +188,6 @@ export async function rescheduleAll(prefs: NotificationPreferences, copy: Copy):
     });
     count++;
   }
-  if (prefs.dailySummary.enabled) await daily(copy.summary, hm(prefs.dailySummary.time));
+  if (prefs.dailySummary.enabled) await daily('summary', copy.summary, hm(prefs.dailySummary.time));
   return count;
 }
