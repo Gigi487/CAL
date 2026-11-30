@@ -55,3 +55,7 @@ modules/*/android/.cxx/
 
 # local build logs
 build-release.log
+
+# local feedback notes (kept on this PC, emptied after each round)
+ERRORI.txt
+MIGLIORAMENTI.txt

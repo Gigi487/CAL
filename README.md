@@ -1,8 +1,16 @@
 # Cal — diario alimentare intelligente (Android)
 
+[![CI](https://github.com/Gigi487/CAL/actions/workflows/ci.yml/badge.svg)](https://github.com/Gigi487/CAL/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Gigi487/CAL?label=versione)](https://github.com/Gigi487/CAL/releases/latest)
+![Android](https://img.shields.io/badge/Android-Expo%20SDK%2058-9DB24C)
+
 Cal è un'app Android per registrare ciò che mangi in pochi tocchi: fotografi un piatto, una confezione o la tabella nutrizionale, controlli i valori letti e li aggiungi al pasto. La giornata si aggiorna subito: calorie, macronutrienti, acqua e progressi.
 
-È **local-first**: tutti i dati restano sul telefono (SQLite), funzionano offline e si possono esportare o cancellare in qualsiasi momento. Le funzioni online (AI, Open Food Facts, USDA, OCR cloud) sono facoltative e degradano con messaggi chiari quando mancano.
+È **local-first**: tutti i dati restano sul telefono (SQLite), funzionano offline e si possono esportare o cancellare in qualsiasi momento. Le funzioni online (AI, Open Food Facts, USDA, OCR cloud) sono facoltative e degradano con messaggi chiari quando mancano. Non ci sono server, account o database cloud.
+
+## Scarica
+
+L'APK pronto da installare è allegato a ogni versione nella pagina [Releases](https://github.com/Gigi487/CAL/releases/latest). Scaricalo sul telefono e aprilo: Android chiede di consentire l'installazione da quella app (browser o file manager). È firmato con la chiave di debug, quindi va bene per l'uso personale ma non per il Play Store. Le novità di ogni versione sono in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -25,13 +33,13 @@ Cal è un'app Android per registrare ciò che mangi in pochi tocchi: fotografi u
 
 **Ricerca** — istantanea sul database locale (nomi parziali, marche, accenti, codice a barre), ordinata per uso frequente → recenti → preferiti → resto del database; ricerca online su Open Food Facts e USDA con cache, limiti di frequenza, timeout, deduplicazione e salvataggio locale.
 
-**Database alimentare** — ~140 alimenti comuni con valori medi di riferimento (coerenti con le tabelle CREA e USDA), alimenti personali, prodotti scansionati, ricette. Ogni voce del diario conserva una **copia dei valori** al momento del consumo.
+**Database alimentare** — circa 540 alimenti e piatti con valori medi di riferimento (coerenti con le tabelle CREA e USDA e con le etichette UE): ingredienti di base, piatti pronti italiani, fast food e rosticceria, merendine e dolci, formaggi, salumi, pesce, bevande e alcolici. Si aggiungono alimenti personali, prodotti scansionati e ricette; le nuove versioni del database entrano anche nelle installazioni esistenti senza toccare i dati dell'utente. Ogni voce del diario conserva una **copia dei valori** al momento del consumo.
 
 **Porzioni** — grammi, millilitri, porzioni, pezzi, confezioni, cucchiai, cucchiaini (con densità per passare da volume a peso). Il calcolo è centralizzato in un unico servizio.
 
 **Progressi** — 7 giorni, 30 giorni, 90 giorni, 6 mesi, 1 anno; calorie a strati (lo "scaffale" dei barattoli) e singoli nutrienti con linea obiettivo, media giornaliera sui giorni registrati, costanza, giorni in linea con l'obiettivo (±10%), media settimanale, confronto con il periodo precedente, distribuzione dei macro.
 
-**Peso** (facoltativo) — kg o lb, data, note, storico, media mobile 7 giorni, differenza dal primo dato, andamento ("stabile", "in leggero calo/aumento") che non enfatizza le oscillazioni giornaliere.
+**Peso** (facoltativo) — kg o lb, data, note, storico, media mobile 7 giorni, differenza dal primo dato, andamento ("stabile", "in leggero calo/aumento") che non enfatizza le oscillazioni giornaliere. Il grafico copre davvero il periodo scelto (30 giorni, 90 giorni, 6 mesi, 1 anno o tutto) con tacche per settimane o mesi, valori tondi sull'asse e lettura della singola pesata al tocco.
 
 **Acqua** — 250/330/500/750 ml, 1 l o quantità libera, obiettivo e percentuale, modifica e annulla.
 
@@ -41,7 +49,7 @@ Cal è un'app Android per registrare ciò che mangi in pochi tocchi: fotografi u
 
 **Assistente AI** — risponde usando solo i dati registrati (oggi, ieri, ultimi 7 giorni, alimenti più frequenti); tono neutrale, nessun giudizio, nessun consiglio medico.
 
-**Altro** — preferiti, recenti, frequenti, alimenti personali, confronto tra due alimenti, densità nutrizionale (proteine e fibre per 100 kcal), analisi ingredienti offline (ingredienti principali, 14 allergeni UE, "può contenere", additivi E con nome), aggiunta rapida (solo kcal e macro), storico foto, notifiche locali facoltative (pasti, acqua con tetto massimo, peso settimanale, riepilogo serale), esportazione CSV/JSON con intervallo di date, eliminazione di storico, pesi e foto, tema scuro (predefinito) e chiaro, italiano e inglese.
+**Altro** — preferiti, recenti, frequenti, alimenti personali, confronto tra due alimenti, densità nutrizionale (proteine e fibre per 100 kcal), analisi ingredienti offline (ingredienti principali, 14 allergeni UE, "può contenere", additivi E con nome), aggiunta rapida (solo kcal e macro), storico foto, notifiche locali facoltative (pasti, solo se a quell'ora il pasto è ancora vuoto; acqua con tetto massimo; peso settimanale; riepilogo serale), esportazione CSV/JSON con intervallo di date, eliminazione di storico, pesi e foto, tema scuro (predefinito) e chiaro, italiano e inglese.
 
 ---
 
@@ -75,11 +83,11 @@ npm install
 copy .env.example .env   # poi compila le chiavi che ti servono (tutte facoltative)
 ```
 
-Sul PC di sviluppo di questo progetto il JDK 17 e l'Android SDK sono in `C:\Users\checa\Android`. Per la shell:
+Lo script di build per Windows si aspetta il JDK 17 e l'Android SDK in `%USERPROFILE%\Android` (cambiabili con i parametri `-JavaHome` e `-AndroidHome`). Per usarli anche nella shell:
 
 ```powershell
-$env:JAVA_HOME = "C:\Users\checa\Android\jdk17"
-$env:ANDROID_HOME = "C:\Users\checa\Android\Sdk"
+$env:JAVA_HOME = "$env:USERPROFILE\Android\jdk17"
+$env:ANDROID_HOME = "$env:USERPROFILE\Android\Sdk"
 ```
 
 ## Avvio
@@ -175,7 +183,10 @@ npx drizzle-kit generate
 ```powershell
 npm test               # tutti i test
 npm run typecheck      # TypeScript strict
+npm run lint           # ESLint (config Expo)
 ```
+
+Gli stessi tre controlli girano su GitHub Actions a ogni push su `main` e a ogni pull request (`.github/workflows/ci.yml`).
 
 - **Unit**: calcolo calorie e macro, conversione porzioni e grammi/ml, ricette, obiettivi e suggerimenti, validazione dei valori anomali, totali giornalieri, statistiche, media mobile del peso, pianificazione notifiche, suggerimenti contestuali.
 - **OCR parsing**: testo semplice, tabelle con geometria e colonne per porzione, %AR ignorata, foto inclinate, bevande per 100 ml, "<0,01 g", confusioni O/0, sodio in g, valori impossibili segnalati.

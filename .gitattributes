@@ -1,0 +1,13 @@
+# Text is stored with LF in the repository; checkouts follow each machine's settings.
+* text=auto
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.apk binary
+*.aab binary
+*.jar binary
