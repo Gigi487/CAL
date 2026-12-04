@@ -61,6 +61,10 @@ describe('weight', () => {
     expect(trend.direction).toBe('down');
   });
 
+  it('gives no trend before a week of weighings', () => {
+    expect(weightTrend([w('2026-11-24', 72.9), w('2026-11-25', 72.4)])).toBeNull();
+  });
+
   it('calls small changes stable', () => {
     const trend = weightTrend([w('2026-11-01', 70), w('2026-11-08', 70.1), w('2026-11-15', 70.05)])!;
     expect(trend.direction).toBe('flat');

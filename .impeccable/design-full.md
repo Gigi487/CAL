@@ -177,6 +177,13 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 22px"
     height: "48px"
+  button-danger-text:
+    backgroundColor: "transparent"
+    textColor: "{colors.error}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "48px"
   icon-button:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -279,6 +286,12 @@ components:
     typography: "{typography.display}"
     rounded: "{rounded.xl}"
     padding: "18px 18px 14px"
+  weight-plate:
+    backgroundColor: "{colors.plate-bg}"
+    textColor: "{colors.plate-ink}"
+    typography: "{typography.display}"
+    rounded: "{rounded.xl}"
+    padding: "16px 20px 18px"
   day-jar:
     backgroundColor: "{colors.surface-1}"
     rounded: "22px"
@@ -358,7 +371,7 @@ Status, used sparingly and only for real states.
 ### Named Rules
 **The Pantry Legend Rule.** Bresaola is protein, semola is carbohydrate, olio is fat, acqua is water, everywhere: jar layers, rails, meal bands, shelf columns, chip dots, swatches. Colours come from the theme's macro mapping, never picked per screen, and stacks always run bresaola at the bottom, then semola, then olio.
 
-**The One Plate Rule.** A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: "kcal rimanenti" on Home, the day's water on Acqua, the latest weight on Peso. The snackbar borrows the plate tone as Material's inverse surface; it is transient and does not count.
+**The One Plate Rule.** A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: "kcal rimanenti" on Home, the day's water on Acqua, the 7-day average weight on Peso. The snackbar borrows the plate tone as Material's inverse surface; it is transient and does not count.
 
 **The No-Verdict Rule.** Going past a goal is stated, never alarmed: "kcal oltre l'obiettivo", "+12 g oltre l'obiettivo" in apricot on the macro rows, a 3 dp ink mark at the end of the rail, the hatched excess in the jar. Paprika is reserved for failures and never describes how much someone ate; apricot marks values that need checking and, as its one data use, the over-goal status of a macro row.
 
@@ -433,6 +446,7 @@ Confident pills that do one thing each.
 - **Outlined:** transparent with a 1 dp Aubergine Rule outline, semola-text label.
 - **Text:** transparent, semola-text label; dialog cancel, inline actions.
 - **Danger:** Paprika Wash fill, paprika label; only for destructive confirmation.
+- **Danger text:** transparent, paprika label and icon, 12 dp side padding like the text button; for a destructive action that a confirmation dialog follows ("Elimina pesata" in the weight sheet, under the filled save). The dialog's confirm stays the filled danger button, so the paprika fill appears only at the moment of decision.
 - **Press / Disabled / Loading:** every press goes through one pressable that adds the Android ripple (mozzarella at 10% in dark, aubergine at 8% in light) and a spring scale to 0.97 (damping 22, stiffness 420, mass 0.6); disabled drops to 0.45 opacity; loading swaps the icon for a spinner in the label colour.
 - **Icon buttons:** 48 dp circles with 24 dp Lucide icons at stroke 1.9, transparent by default, Raised Aubergine when tonal or selected, semola when filled; press scale 0.92.
 
@@ -485,15 +499,28 @@ The day as a pantry jar: 112 by 206 dp in the Home hero (52 by 112 dp compact in
 ### Remaining Plate (signature)
 The one inverted plate: mozzarella in dark, aubergine in light, 20 dp corners, 18 dp padding. The display figure counts to its new value in about 260 ms (cubic ease-out, instant under reduced motion) above "kcal rimanenti" or "kcal oltre l'obiettivo" in body-strong; a footer behind a double plate-rule hairline reads "consumed / goal kcal" and the percentage in tabular label type.
 
+**The weight plate (Peso).** Peso's one inverted plate, same tone and 20 dp corners, padded 16 dp top, 20 dp sides, 18 dp bottom, lines 2 dp apart, no footer rule. Top to bottom: a body-small caption in plate secondary ink ("Media degli ultimi 7 giorni", "Media dei 7 giorni fino al …" when the last average is older, "Prima pesata" with a single day of data); the display figure, always with one decimal ("75,0"), with the unit in title-large, held at font scale 1 and fitted to width down to 0.6; a pace line in body-strong plate ink ("In calo · −0,3 kg a settimana"), or, before there is a week of data, the body-small plate-secondary note "Il ritmo settimanale compare dopo 7 giorni di pesate"; then the last weighing ("Ultima pesata: 75,4 kg, oggi") in body-small plate-secondary ink. While a weighing is selected on the trend chart the plate reads it instead: caption = the day and time ("Domenica 15 novembre · 07:10"), figure = that weighing, body-strong "Media 7 giorni: 75,0 kg", and body-small its note or "Tocca qui per tornare alla media di oggi". In that state the whole plate is a button that returns to today's average: plate-rule ripple, no press scale, a selection haptic.
+
 ### Macro rows, bands and the nutrient strip
 Three rows on the shared rail: a 12 dp swatch and body-strong name in the label column; consumed in body-strong over "/ goal g · %" in body-small Lilac Ash, with "mancano 97 g" in Lilac Ash or "+12 g oltre l'obiettivo" in apricot on the right; an 8 dp rail in the macro colour on a Raised Aubergine track, with a 3 dp ink end mark when over. Meal rows repeat the composition as a 4 dp band from the same rail. The nutrient strip shows only nutrients known for the day, caption name over body-strong tabular value, sodium riding under salt, partial sums prefixed "≥".
 
 ### Nutrient table (Conferma)
 EU declaration order; names in body-strong, sub-rows ("di cui saturi", "di cui zuccheri", kJ) indented 14 dp in body-small Lilac Ash; values right-aligned and tabular with the unit in caption; Faint Rule between rows, a 2 dp ink rule under the header; the fixed "Fonte" column of provenance marks on the right, and a legend underneath. Flagged rows tint Apricot Wash when read-only.
 
+### Weekly history (Peso)
+The period's weighings grouped by calendar week, newest first, 30 rows at a time with a "Mostra altre" text button. Week headers are label type in Lilac Ash ("Questa settimana", "Settimana scorsa", "16–22 nov"), with "media 72,6 kg" in tabular body-small Lilac Ash on the right when the week holds more than one weighing. Rows follow the list-row frame (56 dp minimum, 20 dp padding, Faint Rule hairline) but lead with the day in body rather than body-strong ("Lunedì 30 novembre"), time · note in body-small Lilac Ash under it, and the weight in tabular body-strong on the right. Tap edits in the sheet, long press asks to delete; the row of the weighing selected on the chart is tinted Aubergine Shelf. Rows take the ripple without a press scale.
+
 ### Charts
 - **Shelf chart ("la mensola"):** each day is a column stacked in the jar's layer order (at most 28 dp wide, 3 dp top corner), Faint Rule gridlines, Dusk Ash axis, the dashed goal line with its legend ("obiettivo 2.400 kcal"); tapping a column dims the others to 45% and writes its reading above the plot.
-- **Trend chart (weight):** a real time axis over the chosen period (30, 90, 180 or 365 days to today, or from the first weighing), ticked like the shelf: up to six weeks every seventh day counted back from the end, with the month where it changes; beyond that the first of each month, with the year where it changes; today always, in strong ink. Each kept tick draws a Faint Rule vertical; the value axis runs on round gridlines (1/2/5 step) at least 1 kg (2 lb) wide. Weighings are 3 dp Dusk Ash dots on their day, the moving average a 2.5 dp semola line with round joins ending in a 5 dp semola dot ringed in the ground: the plate's figure. Tapping the plot selects the nearest weighing (a Dusk Ash guide, a ringed ink dot, the other dots at 45%) and writes its reading above the plot ("mer 25 nov · 72,4 kg · media 72,7 kg"). A period without weighings shows "Nessuna pesata in questo periodo." between hairline rules.
+- **Trend chart (weight, "il tracciato"):** weight over a real time axis, 220 dp of plot plus the tick area, full width inside the gutter.
+  - *Periods:* a segmented control offers only the periods the data fills: "1 mese", "3 mesi", "1 anno" each appear once the first weighing is older than the window, "Tutto" always; with one choice there is no control. The default is "3 mesi" when available, otherwise "Tutto". Under it, body-small Lilac Ash states the window and the count ("6 set – 4 dic 2026 · 50 pesate"). No period ever opens on an empty chart, so there is no empty-period state.
+  - *Window:* trailing periods end today. "Tutto" starts on the first weighing and ends today, unless the quiet stretch since the last weighing is longer than the data itself; then it ends with the data, so old weighings are not pushed into a corner. The window is never narrower than a week; a shorter span sits centred in its week.
+  - *Value axis:* on the right edge, caption-size Dusk Ash figures (following font scale up to 1.3x) on round Faint Rule gridlines across the plot, at least 2 kg (4 lb) wide so a flat month is not drawn as a mountain range.
+  - *Time axis:* no vertical gridlines; each kept tick is a 4 dp Aubergine Rule mark under the plot with its label beneath. Under ten days every day; up to six weeks every seventh day counted back from the end, the month under it where it changes; beyond that the first of each month, the year under it where it changes. "oggi" is always kept when inside the window, in strong (bold) ink. Labels that would touch are dropped, keeping the most recent.
+  - *Marks:* weighings are 3 dp Dusk Ash dots on their day (2 dp past 120 points). The 7-day average is a 2.5 dp semola monotone curve with round caps and joins, which never overshoots the values it joins; it breaks across pauses longer than 28 days, and each run starts once its average has settled (as many days of weighings as min(3, the densest count in that run)). It ends in a 5 dp semola dot ringed 2 dp in the ground: the plate's figure.
+  - *Selection:* a tap, or a horizontal drag along the plot, snaps to the nearest weighing with a selection haptic each time it reaches a new one; tapping the selected weighing again lets it go. Selected: a 1 dp Dusk Ash vertical guide, a 5.5 dp ink dot ringed in the ground, a 4 dp semola dot ringed in the ground on that day's average, the other dots at 40%. The reading is written on the plate, not above the plot. For screen readers the chart is adjustable, stepping weighing by weighing.
+  - *Motion:* changing period fades the new plot in over 200 ms; none under reduced motion.
+  - *Legend:* a row of caption keys in Dusk Ash, each drawn as its mark ("Pesate" with a 3 dp dot, "Media 7 giorni" with a 16 dp semola stroke), followed by a caption Dusk Ash note ("La media assorbe le oscillazioni di acqua e digestione da un giorno all'altro.").
 - **Split bar:** a 14 dp, 8 dp-cornered bar of energy shares with swatch labels underneath.
 
 ### Scanner viewfinder

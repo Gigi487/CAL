@@ -177,6 +177,13 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 22px"
     height: "48px"
+  button-danger-text:
+    backgroundColor: "transparent"
+    textColor: "{colors.error}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "48px"
   icon-button:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -279,6 +286,12 @@ components:
     typography: "{typography.display}"
     rounded: "{rounded.xl}"
     padding: "18px 18px 14px"
+  weight-plate:
+    backgroundColor: "{colors.plate-bg}"
+    textColor: "{colors.plate-ink}"
+    typography: "{typography.display}"
+    rounded: "{rounded.xl}"
+    padding: "16px 20px 18px"
   day-jar:
     backgroundColor: "{colors.surface-1}"
     rounded: "22px"
@@ -310,7 +323,7 @@ Radius: sm 8px, md 12px, lg 16px, xl 20px, pill 999px
 North Star: "La Dispensa"
 Rules:
 - The Pantry Legend Rule. Bresaola is protein, semola is carbohydrate, olio is fat, acqua is water, everywhere: jar layers, rails, meal bands, shelf columns, chip dots, swatches.
-- The One Plate Rule. A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: "kcal rimanenti" on Home, the day's water on Acqua, the latest weight on Peso.
+- The One Plate Rule. A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: "kcal rimanenti" on Home, the day's water on Acqua, the 7-day average weight on Peso.
 - The No-Verdict Rule. Going past a goal is stated, never alarmed: "kcal oltre l'obiettivo", "+12 g oltre l'obiettivo" in apricot on the macro rows, a 3 dp ink mark at the end of the rail, the hatched excess in the jar.
 - The One Grotesque Rule. Archivo is the only typeface.
 - The Tabular Figure Rule. Every number that sits in a column, updates in place, or is compared (plate, macro rows, nutrient table and strip, meal kcal, chart readouts, times) sets tabular figures.

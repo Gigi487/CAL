@@ -287,7 +287,7 @@ export default function ProgressScreen() {
             {latestWeight ? bodyWeight(avg[avg.length - 1]?.value ?? latestWeight.weightKg) : t('weight.empty')}
           </Txt>
           <Txt variant="bodySmall" tone="ink2">
-            {trend ? (trend.direction === 'flat' ? t('weight.trendFlat') : trend.direction === 'down' ? t('weight.trendDown') : t('weight.trendUp')) : t('weight.emptyBody')}
+            {trend ? (trend.direction === 'flat' ? t('weight.trendFlat') : trend.direction === 'down' ? t('weight.trendDown') : t('weight.trendUp')) : latestWeight ? t('weight.paceSoon') : t('weight.emptyBody')}
           </Txt>
         </View>
         <ChevronRight size={20} color={c.ink3} />

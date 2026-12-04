@@ -2,6 +2,11 @@
 
 Le versioni seguono il [versionamento semantico](https://semver.org/lang/it/). La versione dell'app è in `app.config.ts` (`version` e `android.versionCode`).
 
+## [Non rilasciato]
+
+### App
+- Schermata Peso ricostruita da zero. In alto la media degli ultimi 7 giorni con ritmo settimanale e ultima pesata. Il grafico mostra solo i periodi che i dati riempiono, così non appare più vuoto o schiacciato in un angolo. La linea della media è morbida e si interrompe nelle pause lunghe. Toccando o scorrendo col dito si legge ogni pesata sul riquadro in alto. Sotto: variazione nel periodo e storico per settimana. Il pulsante "Registra peso" è fisso in basso e una pesata si può eliminare anche dal foglio di modifica.
+
 ## [1.0.0] — 2026-11-30
 
 Prima versione pubblica.

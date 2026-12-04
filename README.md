@@ -40,7 +40,7 @@ L'APK pronto da installare è allegato a ogni versione nella pagina [Releases](h
 
 **Progressi** — 7 giorni, 30 giorni, 90 giorni, 6 mesi, 1 anno; calorie a strati (lo "scaffale" dei barattoli) e singoli nutrienti con linea obiettivo, media giornaliera sui giorni registrati, costanza, giorni in linea con l'obiettivo (±10%), media settimanale, confronto con il periodo precedente, distribuzione dei macro.
 
-**Peso** (facoltativo) — kg o lb, data, note, storico, media mobile 7 giorni, differenza dal primo dato, andamento ("stabile", "in leggero calo/aumento") che non enfatizza le oscillazioni giornaliere. Il grafico copre davvero il periodo scelto (30 giorni, 90 giorni, 6 mesi, 1 anno o tutto) con tacche per settimane o mesi, valori tondi sull'asse e lettura della singola pesata al tocco.
+**Peso** (facoltativo) — kg o lb, data, note. In alto la media degli ultimi 7 giorni con il ritmo settimanale ("stabile", "in calo", "in aumento", mostrato dopo una settimana di pesate) e l'ultima pesata; le oscillazioni di un giorno non vengono enfatizzate. Il grafico offre solo i periodi che i dati riempiono (1 mese, 3 mesi, 1 anno, tutto), mostra le pesate come punti e la media come linea, interrotta nelle pause lunghe; toccando o scorrendo col dito si legge ogni pesata sul riquadro in alto, con un leggero feedback aptico. Sopra il grafico, il periodo e il numero di pesate. Sotto, la variazione della media nel periodo (indicata solo con almeno 7 giorni di pesate, per non dare peso alle oscillazioni di un giorno) e lo storico raggruppato per settimana con la media di ciascuna. Dal foglio di modifica si può anche eliminare una pesata.
 
 **Acqua** — 250/330/500/750 ml, 1 l o quantità libera, obiettivo e percentuale, modifica e annulla.
 

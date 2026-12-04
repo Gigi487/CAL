@@ -90,8 +90,11 @@ export function bucketize(summaries: DailySummary[], start: string, end: string)
   });
 }
 
-/** Trailing moving average over calendar days (not over entries). */
-export function movingAverage(entries: WeightEntry[], windowDays = 7): { date: string; value: number }[] {
+/**
+ * Trailing moving average over calendar days (not over entries), one value per weighing
+ * day; `count` is how many days of weighings the value averages.
+ */
+export function movingAverage(entries: WeightEntry[], windowDays = 7): { date: string; value: number; count: number }[] {
   if (entries.length === 0) return [];
   const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
   // One value per day (last of the day).
@@ -101,17 +104,22 @@ export function movingAverage(entries: WeightEntry[], windowDays = 7): { date: s
   return days.map((d) => {
     const from = addDays(d, -(windowDays - 1));
     const vals = days.filter((x) => x >= from && x <= d).map((x) => perDay.get(x) as number);
-    return { date: d, value: roundTo(vals.reduce((a, b) => a + b, 0) / vals.length, 2) };
+    return { date: d, value: roundTo(vals.reduce((a, b) => a + b, 0) / vals.length, 2), count: vals.length };
   });
 }
 
-/** Weekly change of the moving average over the last two weeks; small changes count as stable. */
+/**
+ * Weekly change of the moving average, measured against its most recent value at least a
+ * week older; small changes count as stable. Under a week of data there is no trend: a
+ * rate stretched from a day or two would only magnify daily swings.
+ */
 export function weightTrend(entries: WeightEntry[]): { perWeekKg: number; direction: 'flat' | 'down' | 'up' } | null {
   const avg = movingAverage(entries);
   if (avg.length < 2) return null;
   const last = avg[avg.length - 1];
-  const ref = [...avg].reverse().find((a) => diffDays(last.date, a.date) >= 7) ?? avg[0];
-  const span = Math.max(1, diffDays(last.date, ref.date));
+  const ref = [...avg].reverse().find((a) => diffDays(last.date, a.date) >= 7);
+  if (!ref) return null;
+  const span = diffDays(last.date, ref.date);
   const perWeekKg = ((last.value - ref.value) / span) * 7;
   const direction = Math.abs(perWeekKg) < 0.2 ? 'flat' : perWeekKg < 0 ? 'down' : 'up';
   return { perWeekKg: roundTo(perWeekKg, 2), direction };

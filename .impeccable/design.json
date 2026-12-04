@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-25T12:35:41.116Z",
+  "generatedAt": "2026-12-04T12:00:00.000Z",
   "title": "Design System: Cal",
   "extensions": {
     "colorMeta": {
@@ -1008,6 +1008,14 @@
       "css": ".ds-btno-stage { background: #141017; padding: 16px; } .ds-btno { font-family: Archivo, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 22px; border: 1px solid #3A3240; border-radius: 999px; background: transparent; color: #E9B949; font-size: 15px; line-height: 20px; font-weight: 600; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms; } .ds-btno:hover { background: rgba(244,239,231,0.06); } .ds-btno:active { transform: scale(0.97); background: rgba(244,239,231,0.10); } .ds-btno:focus-visible { outline: 2px solid #E9B949; outline-offset: 2px; }"
     },
     {
+      "name": "Danger Text Button",
+      "kind": "button",
+      "refersTo": "button-danger-text",
+      "description": "A destructive action that a confirmation dialog follows: transparent pill, paprika label and icon, 12 dp side padding. The dialog's confirm stays the filled danger button.",
+      "html": "<div class=\"ds-btndt-stage\"><button class=\"ds-btndt\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/></svg><span>Elimina pesata</span></button></div>",
+      "css": ".ds-btndt-stage { background: #1C1720; padding: 16px; } .ds-btndt { font-family: Archivo, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; height: 48px; min-width: 64px; padding: 0 12px; border: none; border-radius: 999px; background: transparent; color: #FF7A59; font-size: 15px; line-height: 20px; font-weight: 600; cursor: pointer; transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms; } .ds-btndt:hover { background: rgba(255, 122, 89, 0.08); } .ds-btndt:active { transform: scale(0.97); } .ds-btndt:focus-visible { outline: 2px solid #E9B949; outline-offset: 2px; }"
+    },
+    {
       "name": "Outlined Text Field",
       "kind": "input",
       "refersTo": "text-field",
@@ -1084,7 +1092,7 @@
       },
       {
         "name": "The One Plate Rule",
-        "body": "A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: \"kcal rimanenti\" on Home, the day's water on Acqua, the latest weight on Peso. The snackbar borrows the plate tone as Material's inverse surface; it is transient and does not count.",
+        "body": "A screen carries at most one inverted plate (mozzarella in dark, aubergine in light), and it holds the figure that matters: \"kcal rimanenti\" on Home, the day's water on Acqua, the 7-day average weight on Peso. The snackbar borrows the plate tone as Material's inverse surface; it is transient and does not count.",
         "section": "colors"
       },
       {

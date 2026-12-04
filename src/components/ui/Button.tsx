@@ -4,7 +4,7 @@ import { useTheme } from '@/theme';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
 
-type Variant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger';
+type Variant = 'filled' | 'tonal' | 'outlined' | 'text' | 'danger' | 'dangerText';
 
 export interface ButtonProps {
   label: string;
@@ -28,6 +28,8 @@ export function Button({ label, onPress, variant = 'filled', icon: Icon, loading
     outlined: { bg: 'transparent', fg: c.semolaText, border: c.line },
     text: { bg: 'transparent', fg: c.semolaText },
     danger: { bg: c.errorSoft, fg: c.error },
+    /** A destructive action that a confirmation follows: paprika label, no fill. */
+    dangerText: { bg: 'transparent', fg: c.error },
   };
   const p = palette[variant];
   const height = size === 'lg' ? 56 : 48;
@@ -48,7 +50,7 @@ export function Button({ label, onPress, variant = 'filled', icon: Icon, loading
           borderRadius: radius.pill,
           borderWidth: p.border ? 1 : 0,
           borderColor: p.border,
-          paddingHorizontal: variant === 'text' ? 12 : 22,
+          paddingHorizontal: variant === 'text' || variant === 'dangerText' ? 12 : 22,
         },
         style,
       ]}
