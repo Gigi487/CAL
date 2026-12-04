@@ -2,7 +2,7 @@
 
 Le versioni seguono il [versionamento semantico](https://semver.org/lang/it/). La versione dell'app è in `app.config.ts` (`version` e `android.versionCode`).
 
-## [Non rilasciato]
+## [1.0.1] — 2026-12-04
 
 ### App
 - Schermata Peso ricostruita da zero. In alto la media degli ultimi 7 giorni con ritmo settimanale e ultima pesata. Il grafico mostra solo i periodi che i dati riempiono, così non appare più vuoto o schiacciato in un angolo. La linea della media è morbida e si interrompe nelle pause lunghe. Toccando o scorrendo col dito si legge ogni pesata sul riquadro in alto. Sotto: variazione nel periodo e storico per settimana. Il pulsante "Registra peso" è fisso in basso e una pesata si può eliminare anche dal foglio di modifica.
@@ -28,4 +28,5 @@ Prima versione pubblica.
 - I promemoria dei pasti arrivano solo se a quell'ora il pasto è ancora vuoto.
 - Database alimentare portato a circa 540 voci, con piatti pronti, fast food, merendine, formaggi, salumi, pesce e bevande.
 
+[1.0.1]: https://github.com/Gigi487/CAL/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Gigi487/CAL/releases/tag/v1.0.0
