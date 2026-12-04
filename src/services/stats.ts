@@ -90,38 +90,34 @@ export function bucketize(summaries: DailySummary[], start: string, end: string)
   });
 }
 
-/**
- * Trailing moving average over calendar days (not over entries), one value per weighing
- * day; `count` is how many days of weighings the value averages.
- */
-export function movingAverage(entries: WeightEntry[], windowDays = 7): { date: string; value: number; count: number }[] {
-  if (entries.length === 0) return [];
-  const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
-  // One value per day (last of the day).
-  const perDay = new Map<string, number>();
-  for (const e of sorted) perDay.set(e.date, e.weightKg);
-  const days = [...perDay.keys()];
-  return days.map((d) => {
-    const from = addDays(d, -(windowDays - 1));
-    const vals = days.filter((x) => x >= from && x <= d).map((x) => perDay.get(x) as number);
-    return { date: d, value: roundTo(vals.reduce((a, b) => a + b, 0) / vals.length, 2), count: vals.length };
-  });
-}
+/** How far back the weekly pace looks: recent enough to be today's pace, long enough to outlast daily swings. */
+export const PACE_WINDOW_DAYS = 28;
 
 /**
- * Weekly change of the moving average, measured against its most recent value at least a
- * week older; small changes count as stable. Under a week of data there is no trend: a
+ * Weekly pace of the weight: the least-squares slope through the weighings of the last
+ * four weeks (one value per day, the mean of that day's weighings), so it follows the line
+ * the chart draws instead of lagging behind it. Paces that read as 0,1 kg a week or less
+ * count as stable. It needs three days of weighings at least a week apart end to end: a
  * rate stretched from a day or two would only magnify daily swings.
  */
-export function weightTrend(entries: WeightEntry[]): { perWeekKg: number; direction: 'flat' | 'down' | 'up' } | null {
-  const avg = movingAverage(entries);
-  if (avg.length < 2) return null;
-  const last = avg[avg.length - 1];
-  const ref = [...avg].reverse().find((a) => diffDays(last.date, a.date) >= 7);
-  if (!ref) return null;
-  const span = diffDays(last.date, ref.date);
-  const perWeekKg = ((last.value - ref.value) / span) * 7;
-  const direction = Math.abs(perWeekKg) < 0.2 ? 'flat' : perWeekKg < 0 ? 'down' : 'up';
+export function weightTrend(entries: WeightEntry[], windowDays = PACE_WINDOW_DAYS): { perWeekKg: number; direction: 'flat' | 'down' | 'up' } | null {
+  if (entries.length === 0) return null;
+  const perDay = new Map<string, number[]>();
+  for (const e of entries) perDay.set(e.date, [...(perDay.get(e.date) ?? []), e.weightKg]);
+  const last = [...perDay.keys()].sort().pop() as string;
+  const from = addDays(last, -(windowDays - 1));
+  const pts = [...perDay.entries()]
+    .filter(([d]) => d >= from)
+    .map(([d, vals]) => ({ x: -diffDays(last, d), y: vals.reduce((a, b) => a + b, 0) / vals.length }));
+  if (pts.length < 3 || -Math.min(...pts.map((p) => p.x)) < 7) return null;
+  const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+  const my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const sxx = pts.reduce((a, p) => a + (p.x - mx) ** 2, 0);
+  const sxy = pts.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0);
+  const perWeekKg = (sxy / sxx) * 7;
+  // Judged on the figure people read (one decimal), so "Stabile" never sits beside "−0,2 kg".
+  const shown = Math.round(perWeekKg * 10) / 10;
+  const direction = Math.abs(shown) < 0.2 ? 'flat' : shown < 0 ? 'down' : 'up';
   return { perWeekKg: roundTo(perWeekKg, 2), direction };
 }
 

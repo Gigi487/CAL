@@ -3,7 +3,7 @@ import { addDays, diffDays, fromDateKey, startOfWeek, toDateKey } from '@/utils/
 
 /**
  * What the Peso screen draws, computed apart from the screen so it can be tested:
- * which periods the data can fill, the time window of the chart, where the average
+ * which periods the data can fill, the time window of the chart, where the weighing
  * line breaks, the change over the period and the weekly groups of the history.
  */
 
@@ -12,7 +12,7 @@ export const WEIGHT_PERIODS: readonly WeightPeriod[] = [30, 90, 365, 'all'];
 
 /** The narrowest window the chart draws, so two weighings a day apart never fill the whole width. */
 export const MIN_WINDOW_DAYS = 7;
-/** Longer pauses between weighings break the average line instead of bridging them with a straight segment. */
+/** Longer pauses between weighings break the line instead of bridging them with a long straight segment. */
 export const LINE_GAP_DAYS = 28;
 
 /**
@@ -69,7 +69,7 @@ export function windowFor(period: WeightPeriod, firstDate: string, lastDate: str
 
 export const inWindow = (date: string, w: WeightWindow) => date >= w.start && date <= w.end;
 
-/** Consecutive runs of the average line; a pause longer than `gapDays` starts a new run. */
+/** Consecutive runs of the weighing line; a pause longer than `gapDays` starts a new run. */
 export function lineRuns<T extends { date: string }>(points: readonly T[], gapDays = LINE_GAP_DAYS): T[][] {
   const runs: T[][] = [];
   for (const p of points) {
@@ -81,50 +81,21 @@ export function lineRuns<T extends { date: string }>(points: readonly T[], gapDa
   return runs;
 }
 
-/** A 7-day average and how many days of weighings it holds. */
-export interface AveragePoint {
-  date: string;
-  value: number;
-  count: number;
-}
-
-/**
- * The first average that holds a full week's worth of weighings for this stretch: up to
- * three, but never more than the densest week in it, so someone who weighs once a week
- * still gets a line. Right after a pause the first values average a single weighing and
- * would draw a spike that nobody's weight made.
- */
-function firstSettled<T extends AveragePoint>(points: readonly T[]): number {
-  const need = Math.min(3, Math.max(0, ...points.map((p) => p.count)));
-  return Math.max(0, points.findIndex((p) => p.count >= need));
-}
-
-/** The average line's runs, each starting once its average has settled. */
-export function averageRuns<T extends AveragePoint>(points: readonly T[], gapDays = LINE_GAP_DAYS): T[][] {
-  return lineRuns(points, gapDays).map((run) => run.slice(firstSettled(run)));
-}
-
 export interface PeriodChange {
-  from: AveragePoint;
-  to: AveragePoint;
+  from: WeightEntry;
+  to: WeightEntry;
   deltaKg: number;
-  /** Change per week over the days between the two averages. */
-  perWeekKg: number;
 }
 
 /**
- * Change of the moving average across the window, from its first settled value to its
- * last. Under a week apart there is no change to state: it would only be a daily swing.
+ * Change across the period as the chart draws it: from the first weighing in the window to
+ * the last (`inside` in chronological order). Weighings all on one day state no change.
  */
-export function periodChange(average: readonly AveragePoint[], w: WeightWindow): PeriodChange | null {
-  const inside = average.filter((a) => inWindow(a.date, w));
-  if (inside.length < 2) return null;
-  const from = inside[firstSettled(inside)];
+export function periodChange(inside: readonly WeightEntry[]): PeriodChange | null {
+  const from = inside[0];
   const to = inside[inside.length - 1];
-  const days = diffDays(to.date, from.date);
-  if (days < 7) return null;
-  const deltaKg = to.value - from.value;
-  return { from, to, deltaKg, perWeekKg: (deltaKg / days) * 7 };
+  if (!from || !to || from.date === to.date) return null;
+  return { from, to, deltaKg: to.weightKg - from.weightKg };
 }
 
 export interface WeightWeek {

@@ -1,5 +1,5 @@
 import type { WeightEntry } from '@/types/domain';
-import { availablePeriods, averageRuns, defaultPeriod, groupByWeek, lineRuns, MIN_WINDOW_DAYS, periodChange, timeTicks, windowFor } from '../trend';
+import { availablePeriods, defaultPeriod, groupByWeek, lineRuns, MIN_WINDOW_DAYS, periodChange, timeTicks, windowFor } from '../trend';
 import { diffDays } from '@/utils/date';
 
 const w = (date: string, weightKg: number, time: string | null = null): WeightEntry => ({ id: `${date}-${time ?? ''}-${weightKg}`, date, time, weightKg, notes: null });
@@ -41,7 +41,7 @@ describe('windowFor', () => {
 });
 
 describe('lineRuns', () => {
-  it('breaks the average line across long pauses', () => {
+  it('joins every weighing and breaks the line across long pauses', () => {
     const pts = ['2026-09-01', '2026-09-03', '2026-10-15', '2026-10-16'].map((date) => ({ date, value: 70 }));
     expect(lineRuns(pts).map((r) => r.map((p) => p.date))).toEqual([
       ['2026-09-01', '2026-09-03'],
@@ -50,51 +50,19 @@ describe('lineRuns', () => {
   });
 });
 
-describe('averageRuns', () => {
-  it('starts a run once its average holds three days of weighings', () => {
-    const pts = [
-      { date: '2026-09-25', value: 75.8, count: 1 },
-      { date: '2026-09-26', value: 76.2, count: 2 },
-      { date: '2026-09-27', value: 76.4, count: 3 },
-      { date: '2026-09-28', value: 76.3, count: 4 },
-    ];
-    expect(averageRuns(pts)[0].map((p) => p.date)).toEqual(['2026-09-27', '2026-09-28']);
-  });
-
-  it('keeps every point for someone who weighs once a week', () => {
-    const pts = ['2026-10-01', '2026-10-08', '2026-10-15'].map((date) => ({ date, value: 70, count: 1 }));
-    expect(averageRuns(pts)[0]).toHaveLength(3);
-  });
-});
-
 describe('periodChange', () => {
-  const win = { start: '2026-11-05', end: '2026-12-04' };
-
-  it('compares the first settled and the last average inside the window', () => {
-    const avg = [
-      { date: '2026-10-01', value: 75, count: 3 },
-      { date: '2026-11-08', value: 74.9, count: 1 },
-      { date: '2026-11-09', value: 74.7, count: 2 },
-      { date: '2026-11-10', value: 74.5, count: 3 },
-      { date: '2026-11-24', value: 74, count: 3 },
-    ];
-    const ch = periodChange(avg, win);
-    expect(ch?.from.date).toBe('2026-11-10');
-    expect(ch?.deltaKg).toBeCloseTo(-0.5, 5);
-    expect(ch?.perWeekKg).toBeCloseTo(-0.25, 5);
+  it('goes from the first weighing in the window to the last, as the line does', () => {
+    const inside = [w('2026-11-25', 90.9), w('2026-11-28', 90), w('2026-12-01', 90.2), w('2026-12-03', 89.9)];
+    const ch = periodChange(inside);
+    expect(ch?.from.date).toBe('2026-11-25');
+    expect(ch?.to.date).toBe('2026-12-03');
+    expect(ch?.deltaKg).toBeCloseTo(-1, 5);
   });
 
-  it('states no change between averages less than a week apart', () => {
-    expect(periodChange([{ date: '2026-11-24', value: 74, count: 1 }], win)).toBeNull();
-    expect(
-      periodChange(
-        [
-          { date: '2026-11-24', value: 72.9, count: 1 },
-          { date: '2026-11-25', value: 72.65, count: 2 },
-        ],
-        win,
-      ),
-    ).toBeNull();
+  it('states no change for a single weighing or weighings all on one day', () => {
+    expect(periodChange([])).toBeNull();
+    expect(periodChange([w('2026-12-03', 89.9)])).toBeNull();
+    expect(periodChange([w('2026-12-03', 89.9, '07:00'), w('2026-12-03', 90.4, '21:00')])).toBeNull();
   });
 });
 

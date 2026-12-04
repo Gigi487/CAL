@@ -5,7 +5,10 @@ Le versioni seguono il [versionamento semantico](https://semver.org/lang/it/). L
 ## [1.0.1] — 2026-12-04
 
 ### App
-- Schermata Peso ricostruita da zero. In alto la media degli ultimi 7 giorni con ritmo settimanale e ultima pesata. Il grafico mostra solo i periodi che i dati riempiono, così non appare più vuoto o schiacciato in un angolo. La linea della media è morbida e si interrompe nelle pause lunghe. Toccando o scorrendo col dito si legge ogni pesata sul riquadro in alto. Sotto: variazione nel periodo e storico per settimana. Il pulsante "Registra peso" è fisso in basso e una pesata si può eliminare anche dal foglio di modifica.
+- Schermata Peso ricostruita da zero. In alto l'ultima pesata con il ritmo settimanale e la differenza dalla pesata precedente. Il grafico mostra solo i periodi che i dati riempiono, così non appare più vuoto o schiacciato in un angolo, e traccia una linea che passa per ogni pesata, interrotta nelle pause lunghe. Toccando o scorrendo col dito si legge ogni pesata sul riquadro in alto. Sotto: variazione nel periodo (dalla prima all'ultima pesata) e storico per settimana. Il pulsante "Registra peso" è fisso in basso e una pesata si può eliminare anche dal foglio di modifica.
+- La linea del peso non è una media mobile: una media di 7 giorni resta indietro di qualche giorno dopo ogni cambiamento e corre sopra o sotto i punti invece che attraverso.
+- Il ritmo settimanale è la pendenza delle pesate delle ultime 4 settimane e compare dopo una settimana di pesate.
+- Progressi mostra l'ultima pesata.
 
 ## [1.0.0] — 2026-11-30
 

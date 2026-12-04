@@ -8,7 +8,7 @@ import { useDbQuery } from '@/hooks/useDbQuery';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { suggestGoals } from '@/services/nutrition/goals';
-import { bucketize, energyBalance, movingAverage, periodFor, periodStats, weightTrend, type Metric, type PeriodRange } from '@/services/stats';
+import { bucketize, energyBalance, periodFor, periodStats, weightTrend, type Metric, type PeriodRange } from '@/services/stats';
 import { useSettings } from '@/stores/app';
 import { useTheme } from '@/theme';
 import { addDays, fromDateKey, todayKey } from '@/utils/date';
@@ -139,7 +139,6 @@ export default function ProgressScreen() {
   const delta = stats.loggedDays && prevStats.loggedDays ? stats.average.energyKcal - prevStats.average.energyKcal : null;
   const trend = weightTrend(weights);
   const latestWeight = weights[weights.length - 1];
-  const avg = movingAverage(weights);
 
   const periodTitle = periodLabel(start, end);
   const periodNote =
@@ -284,7 +283,7 @@ export default function ProgressScreen() {
       <Tap onPress={() => router.push('/weight')} scale={1} style={[styles.weight, { backgroundColor: c.surface1 }]} accessibilityLabel={t('progress.weight')}>
         <View style={styles.flex}>
           <Txt variant="title" tabular>
-            {latestWeight ? bodyWeight(avg[avg.length - 1]?.value ?? latestWeight.weightKg) : t('weight.empty')}
+            {latestWeight ? bodyWeight(latestWeight.weightKg) : t('weight.empty')}
           </Txt>
           <Txt variant="bodySmall" tone="ink2">
             {trend ? (trend.direction === 'flat' ? t('weight.trendFlat') : trend.direction === 'down' ? t('weight.trendDown') : t('weight.trendUp')) : latestWeight ? t('weight.paceSoon') : t('weight.emptyBody')}

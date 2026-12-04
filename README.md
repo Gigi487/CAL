@@ -40,7 +40,7 @@ L'APK pronto da installare è allegato a ogni versione nella pagina [Releases](h
 
 **Progressi** — 7 giorni, 30 giorni, 90 giorni, 6 mesi, 1 anno; calorie a strati (lo "scaffale" dei barattoli) e singoli nutrienti con linea obiettivo, media giornaliera sui giorni registrati, costanza, giorni in linea con l'obiettivo (±10%), media settimanale, confronto con il periodo precedente, distribuzione dei macro.
 
-**Peso** (facoltativo) — kg o lb, data, note. In alto la media degli ultimi 7 giorni con il ritmo settimanale ("stabile", "in calo", "in aumento", mostrato dopo una settimana di pesate) e l'ultima pesata; le oscillazioni di un giorno non vengono enfatizzate. Il grafico offre solo i periodi che i dati riempiono (1 mese, 3 mesi, 1 anno, tutto), mostra le pesate come punti e la media come linea, interrotta nelle pause lunghe; toccando o scorrendo col dito si legge ogni pesata sul riquadro in alto, con un leggero feedback aptico. Sopra il grafico, il periodo e il numero di pesate. Sotto, la variazione della media nel periodo (indicata solo con almeno 7 giorni di pesate, per non dare peso alle oscillazioni di un giorno) e lo storico raggruppato per settimana con la media di ciascuna. Dal foglio di modifica si può anche eliminare una pesata.
+**Peso** (facoltativo) — kg o lb, data, note. In alto l'ultima pesata con il ritmo settimanale ("stabile", "in calo", "in aumento": la pendenza delle pesate delle ultime 4 settimane, mostrata dopo una settimana di pesate) e la differenza dalla pesata precedente. Il grafico offre solo i periodi che i dati riempiono (1 mese, 3 mesi, 1 anno, tutto) e traccia una linea che passa per ogni pesata, interrotta nelle pause lunghe; toccando o scorrendo col dito si legge ogni pesata sul riquadro in alto, con un leggero feedback aptico. Sopra il grafico, il periodo e il numero di pesate. Sotto, la variazione nel periodo (dalla prima all'ultima pesata) e lo storico raggruppato per settimana con la media di ciascuna. Dal foglio di modifica si può anche eliminare una pesata.
 
 **Acqua** — 250/330/500/750 ml, 1 l o quantità libera, obiettivo e percentuale, modifica e annulla.
 
@@ -189,7 +189,7 @@ npm run lint           # ESLint (config Expo)
 
 Gli stessi tre controlli girano su GitHub Actions a ogni push su `main` e a ogni pull request (`.github/workflows/ci.yml`).
 
-- **Unit**: calcolo calorie e macro, conversione porzioni e grammi/ml, ricette, obiettivi e suggerimenti, validazione dei valori anomali, totali giornalieri, statistiche, media mobile del peso, pianificazione notifiche, suggerimenti contestuali.
+- **Unit**: calcolo calorie e macro, conversione porzioni e grammi/ml, ricette, obiettivi e suggerimenti, validazione dei valori anomali, totali giornalieri, statistiche, ritmo settimanale del peso, pianificazione notifiche, suggerimenti contestuali.
 - **OCR parsing**: testo semplice, tabelle con geometria e colonne per porzione, %AR ignorata, foto inclinate, bevande per 100 ml, "<0,01 g", confusioni O/0, sodio in g, valori impossibili segnalati.
 - **Integrazione database** (SQLite reale via sql.js con le stesse migrazioni): registrazione pasti, snapshot dei valori, modifica, spostamento, duplicazione, eliminazione con ripristino, copia pasti e giorni, ricerca e ordinamento, barcode, preferiti, storico obiettivi, acqua, peso, ricette, pasti salvati, cache.
 - **UI**: componenti principali della Home e della conferma.

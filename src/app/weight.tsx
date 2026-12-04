@@ -3,14 +3,13 @@ import { useLocalSearchParams } from 'expo-router';
 import { Trash2, Weight } from 'lucide-react-native';
 import { useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Line } from 'react-native-svg';
 import { repos } from '@/database/client';
-import { availablePeriods, averageRuns, defaultPeriod, groupByWeek, inWindow, periodChange, timeTicks, windowFor, type WeightPeriod, type WeightWeek } from '@/features/weight/trend';
+import { availablePeriods, defaultPeriod, groupByWeek, inWindow, LINE_GAP_DAYS, periodChange, timeTicks, windowFor, type WeightPeriod, type WeightWeek } from '@/features/weight/trend';
 import { useWeights } from '@/hooks/useData';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { kgToLb, lbToKg } from '@/services/nutrition/portions';
-import { dayNumber, movingAverage, weightTrend } from '@/services/stats';
+import { dayNumber, weightTrend } from '@/services/stats';
 import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
@@ -120,7 +119,6 @@ export default function WeightScreen() {
   const yesterday = addDays(today, -1);
   const first = entries[0] ?? null;
   const latest = entries[entries.length - 1] ?? null;
-  const avg = useMemo(() => movingAverage(entries), [entries]);
   const trend = useMemo(() => weightTrend(entries), [entries]);
   const available = useMemo(() => availablePeriods(first?.date ?? null, today), [first?.date, today]);
   const period = periodChoice != null && available.includes(periodChoice) ? periodChoice : defaultPeriod(available);
@@ -161,18 +159,23 @@ export default function WeightScreen() {
       win,
       inside,
       points: inside.map((e) => ({ key: e.id, x: dayNumber(e.date), y: k(e.weightKg) })),
-      runs: averageRuns(avg.filter((a) => inWindow(a.date, win))).map((run) => run.map((a) => ({ x: dayNumber(a.date), y: k(a.value) }))),
       domain: [dayNumber(win.start), dayNumber(win.end)] as [number, number],
       ticks: timeTicks(win, today, locale, t('progress.todayTick')).map((tk) => ({ ...tk, x: dayNumber(tk.date) })),
-      change: periodChange(avg, win),
+      change: periodChange(inside),
       weeks: groupByWeek(inside),
     };
-  }, [entries, avg, first, latest, period, today, locale, weightUnit, t]);
+  }, [entries, first, latest, period, today, locale, weightUnit, t]);
 
-  const avgByDate = useMemo(() => new Map(avg.map((a) => [a.date, a.value])), [avg]);
-  const distinctDays = avgByDate.size;
+  const distinctDays = useMemo(() => new Set(entries.map((e) => e.date)).size, [entries]);
   const selected = selectedKey != null ? (view?.inside.find((e) => e.id === selectedKey) ?? null) : null;
-  const latestAvg = avg[avg.length - 1] ?? null;
+  /** How a weighing compares with the one before it: the last stretch of the line into its dot. */
+  const sincePrevious = (e: WeightEntry) => {
+    const prev = entries[entries.findIndex((x) => x.id === e.id) - 1];
+    if (!prev) return '';
+    const delta = e.weightKg - prev.weightKg;
+    const day = prev.date === e.date && prev.time ? prev.time : relDay(prev.date);
+    return Math.round(conv(delta) * 10) === 0 ? t('weight.samePrevious', { day }) : t('weight.sincePrevious', { value: signed(delta), day });
+  };
 
   const choosePeriod = (p: WeightPeriod) => {
     setPeriodChoice(p);
@@ -186,31 +189,30 @@ export default function WeightScreen() {
 
   const footer = <Button label={t('weight.add')} size="lg" onPress={() => setSheet({ entry: null })} />;
 
-  // The plate: today's 7-day average, or the weighing under the finger on the chart.
+  // The plate: the last weighing (the end of the line), or the one under the finger on the chart.
   let plate: { caption: string; figureKg: number; line1: string; line2: string; line1Muted?: boolean } | null = null;
   if (selected) {
-    const mean = avgByDate.get(selected.date);
     plate = {
       caption: [longDay(selected.date), selected.time].filter(Boolean).join(' · '),
       figureKg: selected.weightKg,
-      line1: mean != null ? t('weight.selectedAverage', { value: bodyWeight(mean) }) : '',
+      line1: sincePrevious(selected),
       line2: selected.notes ?? t('weight.tapToReturn'),
     };
-  } else if (latest && latestAvg) {
+  } else if (latest) {
     const direction = trend ? (trend.direction === 'flat' ? t('weight.trendFlat') : trend.direction === 'down' ? t('weight.trendDown') : t('weight.trendUp')) : '';
     plate =
       distinctDays < 2
         ? { caption: t('weight.firstWeighing'), figureKg: latest.weightKg, line1: [longDay(latest.date), latest.time].filter(Boolean).join(' · '), line2: '' }
         : {
-            caption: latestAvg.date === today ? t('weight.averageNow') : t('weight.averageUntil', { date: shortDate(latestAvg.date) }),
-            figureKg: latestAvg.value,
+            caption: t('weight.lastWeighing', { day: [relDay(latest.date), latest.time].filter(Boolean).join(', ') }),
+            figureKg: latest.weightKg,
             line1Muted: !trend,
             line1: !trend
               ? t('weight.paceSoon')
               : Math.abs(Math.round(conv(trend.perWeekKg) * 10)) === 0
                 ? direction
                 : `${direction} · ${t('weight.perWeek', { value: signed(trend.perWeekKg) })}`,
-            line2: t('weight.latest', { value: bodyWeight(latest.weightKg), day: relDay(latest.date) }),
+            line2: sincePrevious(latest),
           };
   }
 
@@ -288,7 +290,7 @@ export default function WeightScreen() {
               <View style={styles.chart}>
                 <WeightChart
                   points={view.points}
-                  runs={view.runs}
+                  gapDays={LINE_GAP_DAYS}
                   domain={view.domain}
                   ticks={view.ticks}
                   selectedKey={selected?.id ?? null}
@@ -299,27 +301,6 @@ export default function WeightScreen() {
                   accessibilityValue={[plate.caption, bodyWeight(plate.figureKg), plate.line1].filter(Boolean).join(', ')}
                   accessibilityHint={t('weight.trendHint')}
                 />
-                <View style={styles.legend} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                  <View style={styles.legendItem}>
-                    <Svg width={10} height={10}>
-                      <Circle cx={5} cy={5} r={3} fill={c.ink3} />
-                    </Svg>
-                    <Txt variant="caption" tone="ink3">
-                      {t('weight.legendWeighings')}
-                    </Txt>
-                  </View>
-                  <View style={styles.legendItem}>
-                    <Svg width={20} height={10}>
-                      <Line x1={2} x2={18} y1={5} y2={5} stroke={c.semola} strokeWidth={2.5} strokeLinecap="round" />
-                    </Svg>
-                    <Txt variant="caption" tone="ink3">
-                      {t('weight.legendAverage')}
-                    </Txt>
-                  </View>
-                </View>
-                <Txt variant="caption" tone="ink3" style={styles.note}>
-                  {t('weight.note')}
-                </Txt>
               </View>
 
               <View style={[styles.table, { borderTopColor: c.line }]}>
@@ -408,7 +389,7 @@ export default function WeightScreen() {
   );
 }
 
-/** The inverted plate; while a weighing is selected it becomes a button that returns to today's average. */
+/** The inverted plate; while a weighing is selected it becomes a button that returns to the last weighing. */
 function PlateFrame({ children, onClear, label, hint, style }: { children: ReactNode; onClear?: () => void; label: string; hint?: string; style: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   if (onClear) {
@@ -432,9 +413,6 @@ const styles = StyleSheet.create({
   periods: { paddingHorizontal: 20, marginTop: 20 },
   periodLabel: { marginTop: 10 },
   chart: { paddingHorizontal: 20, marginTop: 12 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, marginTop: 4 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  note: { marginTop: 4 },
   table: { marginHorizontal: 20, marginTop: 20, borderTopWidth: StyleSheet.hairlineWidth },
   statRow: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingVertical: 10, gap: 16, borderBottomWidth: StyleSheet.hairlineWidth },
   historyTitle: { marginTop: 16 },

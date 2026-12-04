@@ -1,4 +1,4 @@
-import { bucketize, movingAverage, periodStats, weightTrend } from '../stats';
+import { bucketize, periodStats, weightTrend } from '../stats';
 import { MEAL_REMINDER_DAYS, planMealReminders, waterTimes } from '../notifications';
 import { computeInsights } from '../insights';
 import type { DailySummary, MealWithEntries } from '@/types/domain';
@@ -52,13 +52,24 @@ describe('bucketize', () => {
 describe('weight', () => {
   const w = (date: string, kg: number) => ({ id: date, date, time: null, weightKg: kg, notes: null });
 
-  it('computes a 7-day moving average and a gentle trend', () => {
-    const entries = [w('2026-11-01', 80), w('2026-11-03', 80.6), w('2026-11-05', 79.8), w('2026-11-08', 79.6), w('2026-11-12', 79.2), w('2026-11-15', 79.0)];
-    const avg = movingAverage(entries);
-    expect(avg).toHaveLength(6);
-    expect(avg[1].value).toBe(80.3);
+  it('measures the pace as the slope through the weighings, without lagging behind them', () => {
+    // A drop of almost a kilo on 28 November, then flat: the pace follows the weighings.
+    const entries = [w('2026-11-25', 90.9), w('2026-11-26', 90.9), w('2026-11-27', 90.8), w('2026-11-28', 90), w('2026-11-29', 90), w('2026-11-30', 90), w('2026-12-01', 90.2), w('2026-12-03', 89.9)];
     const trend = weightTrend(entries)!;
     expect(trend.direction).toBe('down');
+    expect(trend.perWeekKg).toBeCloseTo(-0.97, 2);
+  });
+
+  it('calls a pace that reads as 0,2 kg a week a change, not stable', () => {
+    // −0,18 kg a week is shown as −0,2: the direction follows the figure on screen.
+    const trend = weightTrend([w('2026-11-01', 80), w('2026-11-08', 79.82), w('2026-11-15', 79.64)])!;
+    expect(trend.direction).toBe('down');
+  });
+
+  it('looks back four weeks only', () => {
+    const old = [w('2026-09-01', 95), w('2026-09-08', 94)];
+    const recent = [w('2026-11-01', 80), w('2026-11-08', 80), w('2026-11-15', 80)];
+    expect(weightTrend([...old, ...recent])!.direction).toBe('flat');
   });
 
   it('gives no trend before a week of weighings', () => {

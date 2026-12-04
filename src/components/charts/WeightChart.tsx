@@ -91,15 +91,16 @@ function layoutTicks(ticks: WeightChartTick[], at: (x: number) => number, plotW:
 }
 
 /**
- * "Il tracciato": weight over a real time axis. Each weighing is a quiet dot on its day,
- * the 7-day average is the semola line (broken across long pauses) ending in the ringed
- * dot that the plate above reads out. Touching or dragging along the plot snaps to the
- * nearest weighing with a haptic tick and hands it to `onSelect`, so the plate can show
- * it; touching the selected weighing again lets it go. Values sit on the right edge.
+ * "Il tracciato": weight over a real time axis. The semola line passes through every
+ * weighing, in order (broken across long pauses), each weighing a dot on it while there is
+ * room for dots, the last one ringed: it is the figure the plate above reads out. Touching
+ * or dragging along the plot snaps to the nearest weighing with a haptic tick and hands it
+ * to `onSelect`, so the plate can show it; touching the selected weighing again lets it go.
+ * Values sit on the right edge.
  */
 export function WeightChart({
   points,
-  runs,
+  gapDays,
   domain,
   ticks,
   selectedKey,
@@ -111,9 +112,10 @@ export function WeightChart({
   accessibilityValue,
   accessibilityHint,
 }: {
+  /** Weighings in chronological order. */
   points: WeightChartPoint[];
-  /** The average line, one array per unbroken run, each sorted by x. */
-  runs: { x: number; y: number }[][];
+  /** A pause longer than this many days between weighings breaks the line. */
+  gapDays: number;
   domain: [number, number];
   ticks: WeightChartTick[];
   selectedKey: string | null;
@@ -132,9 +134,20 @@ export function WeightChart({
   const [width, setWidth] = useState(0);
 
   const scale = useMemo(() => {
-    const ys = [...points.map((p) => p.y), ...runs.flat().map((p) => p.y)];
+    const ys = points.map((p) => p.y);
     return niceRange(Math.min(...ys), Math.max(...ys), minSpan);
-  }, [points, runs, minSpan]);
+  }, [points, minSpan]);
+  const runs = useMemo(() => {
+    const out: WeightChartPoint[][] = [];
+    for (const p of points) {
+      const run = out[out.length - 1];
+      const prev = run?.[run.length - 1];
+      if (prev && p.x - prev.x <= gapDays) run.push(p);
+      else out.push([p]);
+    }
+    return out;
+  }, [points, gapDays]);
+  const lone = useMemo(() => new Set(runs.filter((r) => r.length === 1).map((r) => r[0].key)), [runs]);
   const labelW = Math.max(...scale.ticks.map((tk) => format(tk).length)) * axisFont * 0.62;
   const axisW = Math.ceil(labelW + 12);
   const plotRight = Math.max(INSET * 2 + 1, width - axisW);
@@ -148,10 +161,13 @@ export function WeightChart({
   const kept = layoutTicks(ticks, at, plotW, axisFont);
 
   const sel = selectedKey != null ? (points.find((p) => p.key === selectedKey) ?? null) : null;
-  const selAverage = sel ? (runs.flat().find((p) => p.x === sel.x) ?? null) : null;
-  const lastRun = runs[runs.length - 1];
-  const last = lastRun?.[lastRun.length - 1] ?? null;
-  const dotR = points.length > 120 ? 2 : 3;
+  const last = points[points.length - 1] ?? null;
+  // A dot per weighing while they stand apart; packed tighter, the line alone carries them.
+  const avgGapDays = points.length > 1 ? (points[points.length - 1].x - points[0].x) / (points.length - 1) : Infinity;
+  const spacing = x1 <= x0 ? Infinity : (avgGapDays / (x1 - x0)) * plotW;
+  const showDots = spacing >= 9;
+  // Hundreds of weighings a few dp apart: a finer stroke, so the swings read as texture around the direction.
+  const stroke = spacing >= 4 ? 2.5 : 1.5;
 
   // Pixel x of each weighing, for snapping a touch to the nearest one.
   // The weighing the current drag rests on, so the haptic ticks once per weighing.
@@ -246,24 +262,27 @@ export function WeightChart({
                 );
               })}
               {sel ? <Line x1={sx(sel.x)} x2={sx(sel.x)} y1={TOP - 6} y2={plotBottom} stroke={c.ink3} strokeWidth={1} /> : null}
-              {points.map((p) => (
-                <Circle key={p.key} cx={sx(p.x)} cy={sy(p.y)} r={dotR} fill={c.ink3} opacity={sel && sel.key !== p.key ? 0.4 : 1} />
-              ))}
               {runs.map((run, i) =>
                 run.length > 1 ? (
                   <Path
                     key={`run${i}`}
                     d={monotonePath(run.map((p) => ({ X: sx(p.x), Y: sy(p.y) })))}
                     stroke={c.semola}
-                    strokeWidth={2.5}
+                    strokeWidth={stroke}
                     fill="none"
                     strokeLinejoin="round"
                     strokeLinecap="round"
+                    opacity={sel ? 0.5 : 1}
                   />
                 ) : null,
               )}
-              {last ? <Circle cx={sx(last.x)} cy={sy(last.y)} r={5} fill={c.semola} stroke={c.ground} strokeWidth={2} /> : null}
-              {selAverage ? <Circle cx={sx(selAverage.x)} cy={sy(selAverage.y)} r={4} fill={c.semola} stroke={c.ground} strokeWidth={2} /> : null}
+              {points.map((p) =>
+                // A weighing alone in its run has no line through it, so it keeps its dot.
+                showDots || lone.has(p.key) ? (
+                  <Circle key={p.key} cx={sx(p.x)} cy={sy(p.y)} r={3.5} fill={c.semola} stroke={c.ground} strokeWidth={1.5} opacity={sel && sel.key !== p.key ? 0.5 : 1} />
+                ) : null,
+              )}
+              {last ? <Circle cx={sx(last.x)} cy={sy(last.y)} r={5.5} fill={c.semola} stroke={c.ground} strokeWidth={2} opacity={sel && sel.key !== last.key ? 0.5 : 1} /> : null}
               {sel ? <Circle cx={sx(sel.x)} cy={sy(sel.y)} r={5.5} fill={c.ink} stroke={c.ground} strokeWidth={2} /> : null}
             </Svg>
           </Animated.View>
