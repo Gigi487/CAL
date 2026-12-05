@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
+import { Text } from 'react-native';
 import { ThemeProvider } from '@/theme';
 import { NumberField } from '../Fields';
 
@@ -30,7 +31,46 @@ function WeightField({ onValue }: { onValue: (v: number | null) => void }) {
   );
 }
 
+/** A sentence row's grams: the row always has an amount, so an empty field is ignored. */
+function RowGrams({ preset }: { preset?: number }) {
+  const [value, setValue] = useState(5);
+  return (
+    <ThemeProvider preference="dark">
+      <NumberField value={value} onChange={(n) => n != null && n > 0 && setValue(n)} decimals={1} max={5000} suffix="g" accessibilityLabel="Grammi" />
+      {preset ? <Text onPress={() => setValue(preset)}>Tanto</Text> : null}
+      <Text>{`conta ${value}`}</Text>
+    </ThemeProvider>
+  );
+}
+
 describe('NumberField', () => {
+  it('stays empty while the user retypes, when the parent keeps its value', async () => {
+    await render(<RowGrams />);
+    const input = screen.getByLabelText('Grammi');
+    await act(async () => fireEvent.changeText(input, ''));
+    // The parent still counts 5 g, but the field must not put "5" back under the user's finger.
+    expect(input.props.value).toBe('');
+    await act(async () => fireEvent.changeText(input, '8'));
+    expect(input.props.value).toBe('8');
+    expect(screen.getByText('conta 8')).toBeTruthy();
+  });
+
+  it('shows the kept value again when the user leaves the field empty', async () => {
+    await render(<RowGrams />);
+    const input = screen.getByLabelText('Grammi');
+    await act(async () => fireEvent.changeText(input, ''));
+    await act(async () => fireEvent(input, 'blur'));
+    expect(input.props.value).toBe('5');
+  });
+
+  it('follows an outside change after the user typed', async () => {
+    await render(<RowGrams preset={7.5} />);
+    const input = screen.getByLabelText('Grammi');
+    await act(async () => fireEvent.changeText(input, '8'));
+    await act(async () => fireEvent.press(screen.getByText('Tanto')));
+    expect(input.props.value).toBe('7,5');
+  });
+
   it('lets the user type a value digit by digit without jumping to the minimum', async () => {
     const values: (number | null)[] = [];
     await render(<WeightField onValue={(v) => values.push(v)} />);

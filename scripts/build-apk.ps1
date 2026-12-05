@@ -24,6 +24,15 @@ param(
 $ErrorActionPreference = 'Stop'
 $src = Split-Path -Parent $PSScriptRoot
 
+if (Test-Path $Junction) {
+  # The project may have moved since the junction was made: point it here again.
+  # rmdir without /s removes only the link, never the folder it points to.
+  $target = @((Get-Item $Junction).Target)[0]
+  if ($target -and ($target.TrimEnd('\') -ne $src.TrimEnd('\'))) {
+    Write-Host "Junction $Junction pointed to $target, repointing"
+    cmd /c rmdir "$Junction"
+  }
+}
 if (-not (Test-Path $Junction)) {
   Write-Host "Creating junction $Junction -> $src"
   cmd /c mklink /J "$Junction" "$src" | Out-Null
@@ -34,11 +43,13 @@ $env:ANDROID_HOME = $AndroidHome
 $env:ANDROID_SDK_ROOT = $AndroidHome
 $env:NODE_ENV = 'production'
 
-if (-not (Test-Path "$Junction\android")) {
-  Push-Location $Junction
-  npx expo prebuild --platform android --no-install
-  Pop-Location
-}
+# Sync the native project with app.config.ts on every build, so the version and the
+# permission texts never go stale. Without --clean, Gradle's caches are kept.
+Push-Location $Junction
+npx expo prebuild --platform android --no-install
+$code = $LASTEXITCODE
+Pop-Location
+if ($code -ne 0) { throw "expo prebuild failed ($code)" }
 
 Push-Location "$Junction\android"
 & .\gradlew.bat assembleRelease "-PreactNativeArchitectures=$Abis" --console=plain

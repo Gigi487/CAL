@@ -35,7 +35,7 @@ export type GenericFoodTuple = [
   Extras?,
 ];
 
-export const GENERIC_FOODS_VERSION = 2;
+export const GENERIC_FOODS_VERSION = 3;
 
 export const GENERIC_FOODS: GenericFoodTuple[] = [
   // ---------------------------------------------------------------- pasta, cereali, pane
@@ -118,9 +118,9 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Pera', 'Pear', 'fruit', 57, 0.4, 12.1, 9.8, 0.1, 0, 3.1, 0, { piece: 170 }],
   ['Pesca', 'Peach', 'fruit', 39, 0.9, 8.0, 8.0, 0.3, 0, 1.5, 0, { piece: 150 }],
   ['Albicocca', 'Apricot', 'fruit', 48, 1.4, 9.1, 9.0, 0.4, 0, 2.0, 0, { piece: 35 }],
-  ['Fragole', 'Strawberries', 'fruit', 32, 0.7, 5.7, 4.9, 0.3, 0, 2.0, 0, { serving: 150, servingLabel: 'coppetta' }],
+  ['Fragole', 'Strawberries', 'fruit', 32, 0.7, 5.7, 4.9, 0.3, 0, 2.0, 0, { piece: 15, serving: 150, servingLabel: 'coppetta' }],
   ['Mirtilli', 'Blueberries', 'fruit', 57, 0.7, 12.1, 10, 0.3, 0, 2.4, 0, { serving: 80, servingLabel: 'manciata' }],
-  ['Ciliegie', 'Cherries', 'fruit', 63, 1.1, 13.9, 12.8, 0.2, 0, 2.1, 0, { serving: 150, servingLabel: 'coppetta' }],
+  ['Ciliegie', 'Cherries', 'fruit', 63, 1.1, 13.9, 12.8, 0.2, 0, 2.1, 0, { piece: 8, serving: 150, servingLabel: 'coppetta' }],
   ['Uva', 'Grapes', 'fruit', 69, 0.7, 17.2, 15.5, 0.2, 0.1, 0.9, 0, { serving: 150, servingLabel: 'grappolo' }],
   ['Kiwi', 'Kiwi', 'fruit', 61, 1.1, 11.7, 9.0, 0.5, 0, 3.0, 0, { piece: 75 }],
   ['Ananas', 'Pineapple', 'fruit', 50, 0.5, 11.7, 9.9, 0.1, 0, 1.4, 0, { serving: 150, servingLabel: 'fetta' }],
@@ -128,11 +128,11 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Melone', 'Melon', 'fruit', 34, 0.8, 7.3, 7.3, 0.2, 0, 0.9, 0, { serving: 200, servingLabel: 'fetta' }],
   ['Avocado', 'Avocado', 'fruit', 161, 2.0, 1.8, 0.7, 14.7, 2.1, 6.7, 0, { piece: 150 }],
   ['Datteri secchi', 'Dried dates', 'fruit', 297, 2.5, 67, 63, 0.4, 0, 8.0, 0, { piece: 8 }],
-  ['Mandorle', 'Almonds', 'snacks', 579, 21, 9.1, 4.4, 49.9, 3.8, 12.5, 0, { serving: 30, servingLabel: 'manciata' }],
-  ['Noci', 'Walnuts', 'snacks', 654, 15.2, 7.0, 2.6, 65.2, 6.1, 6.7, 0, { serving: 30, servingLabel: 'manciata' }],
-  ['Nocciole', 'Hazelnuts', 'snacks', 628, 15, 7.0, 4.3, 60.8, 4.5, 9.7, 0, { serving: 30, servingLabel: 'manciata' }],
-  ['Arachidi tostate', 'Roasted peanuts', 'snacks', 585, 24, 13, 4.9, 49.7, 6.9, 8.0, 0.02, { serving: 30, servingLabel: 'manciata' }],
-  ['Pistacchi', 'Pistachios', 'snacks', 560, 20, 16.6, 7.7, 45, 5.9, 10.6, 0, { serving: 30, servingLabel: 'manciata' }],
+  ['Mandorle', 'Almonds', 'snacks', 579, 21, 9.1, 4.4, 49.9, 3.8, 12.5, 0, { piece: 1.2, serving: 30, servingLabel: 'manciata' }],
+  ['Noci', 'Walnuts', 'snacks', 654, 15.2, 7.0, 2.6, 65.2, 6.1, 6.7, 0, { piece: 5, serving: 30, servingLabel: 'manciata' }],
+  ['Nocciole', 'Hazelnuts', 'snacks', 628, 15, 7.0, 4.3, 60.8, 4.5, 9.7, 0, { piece: 1, serving: 30, servingLabel: 'manciata' }],
+  ['Arachidi tostate', 'Roasted peanuts', 'snacks', 585, 24, 13, 4.9, 49.7, 6.9, 8.0, 0.02, { piece: 0.6, serving: 30, servingLabel: 'manciata' }],
+  ['Pistacchi', 'Pistachios', 'snacks', 560, 20, 16.6, 7.7, 45, 5.9, 10.6, 0, { piece: 0.7, serving: 30, servingLabel: 'manciata' }],
   ['Burro di arachidi', 'Peanut butter', 'condiments', 600, 25, 14, 9.0, 50, 10, 6.0, 1.1, { serving: 15, servingLabel: 'cucchiaio' }],
 
   // ---------------------------------------------------------------- verdura
@@ -253,6 +253,7 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Baguette', 'Baguette', 'bread', 270, 9.0, 55, 2.5, 1.2, 0.3, 2.8, 1.4, { serving: 50, servingLabel: 'porzione' }],
   ['Ciabatta', 'Ciabatta', 'bread', 270, 9.0, 54, 1.5, 2.0, 0.4, 2.5, 1.4, { piece: 80 }],
   ['Panino al latte', 'Milk bread roll', 'bread', 300, 9.0, 52, 6.0, 6.0, 2.5, 2.5, 1.0, { piece: 40 }],
+  ['Panino (rosetta)', 'Bread roll (rosetta)', 'bread', 280, 9.0, 57, 1.5, 1.5, 0.3, 2.5, 1.3, { piece: 60 }],
   ['Pane per hamburger', 'Hamburger bun', 'bread', 275, 9.0, 48, 6.0, 4.5, 1.0, 2.5, 1.1, { piece: 60 }],
   ['Pane arabo (pita)', 'Pita bread', 'bread', 275, 9.1, 55, 1.3, 1.2, 0.2, 2.2, 1.3, { piece: 60 }],
   ['Tortilla di frumento (wrap)', 'Wheat tortilla (wrap)', 'bread', 310, 8.5, 51, 2.5, 7.5, 3.0, 3.0, 1.3, { piece: 62 }],
@@ -331,8 +332,8 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Barretta proteica', 'Protein bar', 'snacks', 370, 33, 30, 3.0, 12, 6.0, 12, 0.5, { piece: 55 }],
   ['Barretta di frutta secca', 'Nut bar', 'snacks', 500, 15, 35, 25, 32, 4.5, 8.0, 0.3, { piece: 35 }],
   ['Gallette di riso al cioccolato', 'Chocolate-coated rice cakes', 'snacks', 480, 7.0, 64, 30, 21, 12, 3.0, 0.2, { piece: 16 }],
-  ['Arachidi tostate salate', 'Salted roasted peanuts', 'snacks', 610, 26, 11, 4.5, 51, 7.5, 8.0, 1.2, { serving: 30, servingLabel: 'manciata' }],
-  ['Anacardi', 'Cashews', 'snacks', 575, 18, 27, 6.0, 44, 7.8, 3.3, 0.03, { serving: 30, servingLabel: 'manciata' }],
+  ['Arachidi tostate salate', 'Salted roasted peanuts', 'snacks', 610, 26, 11, 4.5, 51, 7.5, 8.0, 1.2, { piece: 0.6, serving: 30, servingLabel: 'manciata' }],
+  ['Anacardi', 'Cashews', 'snacks', 575, 18, 27, 6.0, 44, 7.8, 3.3, 0.03, { piece: 1.5, serving: 30, servingLabel: 'manciata' }],
   ['Frutta secca mista', 'Mixed nuts', 'snacks', 610, 19, 13, 4.5, 53, 6.5, 7.5, 0.02, { serving: 30, servingLabel: 'manciata' }],
   ['Frutta secca mista con uvetta', 'Trail mix', 'snacks', 480, 14, 40, 30, 28, 4.0, 6.0, 0.1, { serving: 30, servingLabel: 'manciata' }],
   ['Semi di zucca', 'Pumpkin seeds', 'snacks', 575, 30, 4.7, 1.4, 49, 8.7, 6.0, 0.02, { serving: 20, servingLabel: 'cucchiaio abbondante' }],
@@ -340,8 +341,8 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Semi di chia', 'Chia seeds', 'other', 490, 17, 7.7, 0, 31, 3.3, 34, 0.04, { serving: 15, servingLabel: 'cucchiaio' }],
   ['Semi di lino', 'Flaxseeds', 'other', 534, 18, 1.6, 1.6, 42, 3.7, 27, 0.08, { serving: 10, servingLabel: 'cucchiaio' }],
   ['Semi di sesamo', 'Sesame seeds', 'other', 573, 17.7, 11.7, 0.3, 49.7, 7.0, 11.8, 0.03, { serving: 10, servingLabel: 'cucchiaio' }],
-  ['Olive verdi in salamoia', 'Green olives in brine', 'vegetables', 145, 1.0, 0.5, 0, 15, 2.0, 3.3, 3.9, { serving: 30, servingLabel: 'porzione' }],
-  ['Olive nere', 'Black olives', 'vegetables', 115, 0.8, 1.5, 0, 11, 1.4, 3.2, 2.2, { serving: 30, servingLabel: 'porzione' }],
+  ['Olive verdi in salamoia', 'Green olives in brine', 'vegetables', 145, 1.0, 0.5, 0, 15, 2.0, 3.3, 3.9, { piece: 5, serving: 30, servingLabel: 'porzione' }],
+  ['Olive nere', 'Black olives', 'vegetables', 115, 0.8, 1.5, 0, 11, 1.4, 3.2, 2.2, { piece: 3.5, serving: 30, servingLabel: 'porzione' }],
 
   // ---------------------------------------------------------------- fast food, rosticceria e panini
   ['Cheeseburger', 'Cheeseburger', 'fast_food', 265, 14, 27, 6.0, 11, 5.0, 1.5, 1.4, { piece: 120 }],
@@ -383,6 +384,7 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Pasta al pesto', 'Pasta with pesto', 'ready_meals', 215, 6.0, 25, 1.0, 10, 2.0, 1.8, 0.5, { serving: 300, servingLabel: 'piatto' }],
   ['Pasta al ragù', 'Pasta with meat ragù', 'ready_meals', 175, 8.0, 24, 2.5, 5.0, 1.8, 1.8, 0.6, { serving: 300, servingLabel: 'piatto' }],
   ['Pasta alle vongole', 'Spaghetti with clams', 'ready_meals', 175, 7.5, 26, 1.0, 4.5, 0.7, 1.5, 0.8, { serving: 300, servingLabel: 'piatto' }],
+  ['Spaghetti allo scoglio', 'Seafood spaghetti', 'ready_meals', 140, 8.0, 21, 1.5, 3.0, 0.5, 1.3, 0.8, { serving: 300, servingLabel: 'piatto' }],
   ['Pasta al forno', 'Baked pasta', 'ready_meals', 185, 8.5, 20, 2.5, 7.5, 3.5, 1.5, 0.7, { serving: 300, servingLabel: 'porzione' }],
   ['Pasta e fagioli', 'Pasta and beans', 'ready_meals', 110, 5.0, 16, 1.5, 2.5, 0.4, 3.0, 0.5, { serving: 300, servingLabel: 'piatto' }],
   ['Pasta e ceci', 'Pasta and chickpeas', 'ready_meals', 120, 5.0, 17, 1.0, 3.0, 0.5, 3.0, 0.5, { serving: 300, servingLabel: 'piatto' }],
@@ -391,6 +393,7 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Tortellini in brodo', 'Tortellini in broth', 'ready_meals', 75, 3.5, 10, 0.5, 2.0, 0.8, 0.6, 0.8, { serving: 300, servingLabel: 'piatto' }],
   ['Risotto ai funghi', 'Mushroom risotto', 'ready_meals', 145, 3.5, 21, 0.5, 5.0, 2.5, 0.8, 0.6, { serving: 300, servingLabel: 'piatto' }],
   ['Risotto alla milanese', 'Saffron risotto', 'ready_meals', 160, 3.8, 22, 0.4, 6.0, 3.3, 0.5, 0.6, { serving: 300, servingLabel: 'piatto' }],
+  ['Risotto ai frutti di mare', 'Seafood risotto', 'ready_meals', 135, 6.5, 20, 0.5, 3.2, 0.6, 0.6, 0.8, { serving: 300, servingLabel: 'piatto' }],
   ['Insalata di riso', 'Rice salad', 'ready_meals', 160, 5.0, 21, 1.5, 6.0, 1.2, 1.0, 0.8, { serving: 250, servingLabel: 'piatto' }],
   ['Cous cous con verdure', 'Vegetable couscous', 'ready_meals', 140, 4.0, 22, 2.0, 3.5, 0.5, 2.5, 0.5, { serving: 300, servingLabel: 'piatto' }],
   ['Parmigiana di melanzane', 'Aubergine parmigiana', 'ready_meals', 165, 7.0, 6.0, 4.0, 12.5, 4.5, 2.2, 0.8, { serving: 250, servingLabel: 'porzione' }],
@@ -471,7 +474,7 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   // ---------------------------------------------------------------- uova, latte e latticini
   ['Tuorlo d\'uovo', 'Egg yolk', 'dairy', 322, 15.9, 3.6, 0.6, 26.5, 9.6, 0, 0.12, { piece: 17, cholesterol: 1085 }],
   ['Uovo sodo', 'Hard-boiled egg', 'dairy', 150, 12.5, 1.1, 1.1, 10.5, 3.3, 0, 0.3, { piece: 50, cholesterol: 373 }],
-  ['Uova strapazzate', 'Scrambled eggs', 'dairy', 160, 11, 1.6, 1.4, 12, 4.0, 0, 0.6, { serving: 120, servingLabel: 'porzione' }],
+  ['Uova strapazzate', 'Scrambled eggs', 'dairy', 160, 11, 1.6, 1.4, 12, 4.0, 0, 0.6, { piece: 60, serving: 120, servingLabel: 'porzione' }],
   ['Latte senza lattosio parzialmente scremato', 'Lactose-free semi-skimmed milk', 'dairy', 46, 3.4, 4.9, 4.9, 1.5, 1.0, 0, 0.1, { ml: true, density: 1.03, serving: 250, servingLabel: 'tazza' }],
   ['Kefir', 'Kefir', 'dairy', 55, 3.4, 4.5, 4.5, 2.5, 1.6, 0, 0.1, { ml: true, density: 1.03, serving: 200, servingLabel: 'bicchiere' }],
   ['Yogurt magro', 'Low-fat yogurt', 'dairy', 45, 4.0, 5.5, 5.5, 0.8, 0.5, 0, 0.13, { serving: 125, servingLabel: 'vasetto' }],
@@ -541,7 +544,7 @@ export const GENERIC_FOODS: GenericFoodTuple[] = [
   ['Radicchio rosso', 'Red radicchio', 'vegetables', 23, 1.4, 3.5, 0.6, 0.3, 0, 1.0, 0.05, { serving: 80, servingLabel: 'porzione' }],
   ['Indivia e scarola', 'Endive and escarole', 'vegetables', 17, 1.3, 1.0, 0.3, 0.2, 0, 3.1, 0.05, { serving: 80, servingLabel: 'porzione' }],
   ['Valeriana', 'Lamb\'s lettuce', 'vegetables', 21, 2.0, 2.2, 0.5, 0.4, 0, 1.5, 0.01, { serving: 50, servingLabel: 'porzione' }],
-  ['Pomodorini', 'Cherry tomatoes', 'vegetables', 20, 1.0, 3.0, 2.8, 0.2, 0, 1.3, 0.01, { serving: 150, servingLabel: 'porzione' }],
+  ['Pomodorini', 'Cherry tomatoes', 'vegetables', 20, 1.0, 3.0, 2.8, 0.2, 0, 1.3, 0.01, { piece: 15, serving: 150, servingLabel: 'porzione' }],
   ['Mais dolce in scatola (sgocciolato)', 'Canned sweetcorn (drained)', 'vegetables', 80, 2.9, 13, 4.5, 1.2, 0.2, 3.0, 0.3, { serving: 70, servingLabel: 'scatoletta piccola' }],
   ['Barbabietola rossa cotta', 'Cooked beetroot', 'vegetables', 44, 1.7, 8.0, 8.0, 0.2, 0, 2.0, 0.2, { serving: 100, servingLabel: 'porzione' }],
   ['Patate dolci', 'Sweet potatoes', 'vegetables', 86, 1.6, 17, 4.2, 0.1, 0, 3.0, 0.14, { piece: 200 }],

@@ -346,12 +346,15 @@ export function createDiaryRepository(db: AppDatabase) {
       const per100 = patch.per100 ?? current.per100;
       const baseQuantity = resolveQuantity(amount, unit, current.portionContext);
       const consumed = scaleNutrients(per100, baseQuantity, 100);
+      // A quantity the user sets is no longer Cal's estimate (≈ goes away).
+      const quantityChanged = amount !== current.amount || unit !== current.unit;
       db.transaction((tx) => {
         tx.update(s.mealEntries)
           .set({
             name: patch.name?.trim() || current.name,
             amount,
             unit,
+            isEstimated: quantityChanged ? false : current.isEstimated,
             baseQuantity,
             per100: JSON.stringify(per100),
             ...nutrientColumnsFrom(consumed),

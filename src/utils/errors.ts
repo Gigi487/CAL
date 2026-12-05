@@ -6,10 +6,8 @@ export type AppErrorCode =
   | 'offline'
   | 'timeout'
   | 'rate_limited'
-  | 'provider_not_configured'
   | 'provider_auth'
   | 'provider_unavailable'
-  | 'invalid_response'
   | 'camera_unavailable'
   | 'permission_denied'
   | 'ocr_failed'
@@ -29,7 +27,7 @@ export class AppError extends Error {
   readonly cause?: unknown;
   readonly retryable: boolean;
   /**
-   * Short reason from an external service (model, HTTP status, the service's own message),
+   * Short reason from an external service (HTTP status, the service's own message),
    * safe to show under the translated error so a failure can be understood and reported.
    * Never contains keys or personal data.
    */

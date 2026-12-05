@@ -79,11 +79,7 @@ export function LabelReview({ session, result }: { session: ScanSession; result:
   const extraction = useMemo(() => extractColumn(parsed, col, needsQty ? qty : null), [parsed, col, qty, needsQty]);
   const ingredients = useMemo(() => analyzeIngredients(parsed.ingredientsText), [parsed.ingredientsText]);
 
-  const sources: ValueSources = useMemo(() => {
-    if (!extraction) return {};
-    if (result.method !== 'ai') return extraction.sources;
-    return Object.fromEntries(Object.entries(extraction.sources).map(([k, v]) => [k, v === 'label' ? 'label_ai' : v]));
-  }, [extraction, result.method]);
+  const sources: ValueSources = extraction?.sources ?? {};
 
   const basisUnit = extraction?.basis === '100ml' ? 'ml' : 'g';
   const ctx: PortionContext = {
@@ -97,7 +93,7 @@ export function LabelReview({ session, result }: { session: ScanSession; result:
   const header = (
     <View style={styles.header}>
       <RegionPreview uri={result.imageUri} region={parsed.region} />
-      <Notice tone={result.method === 'ai' ? 'warning' : 'info'} text={result.method === 'ai' ? t('review.labelAiNotice') : t('review.labelNotice')} />
+      <Notice tone="info" text={t('review.labelNotice')} />
       {parsed.columns.length > 1 ? (
         <View style={styles.columns}>
           <Txt variant="label" tone="ink2">
@@ -126,13 +122,13 @@ export function LabelReview({ session, result }: { session: ScanSession; result:
       key={`${col}-${qty ?? ''}`}
       header={header}
       initial={{
-        name: session.carry?.name ?? '',
-        brand: session.carry?.brand ?? null,
+        name: '',
+        brand: null,
         per100: extraction.per100,
         sources,
         basis: extraction.basis,
         ctx,
-        dataSource: result.method === 'ai' ? 'label_ai' : 'label',
+        dataSource: 'label',
         isEstimated: false,
         foodSource: 'label',
         barcode: session.barcode,

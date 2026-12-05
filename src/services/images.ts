@@ -5,9 +5,8 @@ import { newId } from '@/utils/id';
 
 /** Source images above this size are refused before any processing. */
 export const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
-/** Long side of stored food photos and of images sent to AI providers. */
+/** Long side of stored food photos. */
 export const STORED_MAX_SIDE = 1280;
-export const AI_MAX_SIDE = 1280;
 /** Long side of the stored profile picture (a 72 dp circle at most, on any density). */
 export const AVATAR_MAX_SIDE = 512;
 
@@ -32,7 +31,7 @@ export function assertImageSize(uri: string): void {
   }
 }
 
-async function resized(uri: string, maxSide: number, compress: number, base64 = false) {
+async function resized(uri: string, maxSide: number, compress: number) {
   assertImageSize(uri);
   try {
     const ctx = ImageManipulator.manipulate(uri);
@@ -43,7 +42,7 @@ async function resized(uri: string, maxSide: number, compress: number, base64 = 
       else ctx.resize({ height: maxSide });
     }
     const ref = await ctx.renderAsync();
-    return await ref.saveAsync({ compress, format: SaveFormat.JPEG, base64 });
+    return await ref.saveAsync({ compress, format: SaveFormat.JPEG });
   } catch (e) {
     if (e instanceof AppError) throw e;
     throw new AppError('image_unreadable', String(e), { cause: e });
@@ -78,13 +77,6 @@ export function isStoredImageReadable(uri: string): boolean {
   } catch {
     return false;
   }
-}
-
-/** JPEG base64 sized for AI upload (keeps requests small and fast). */
-export async function imageForAi(uri: string): Promise<{ base64: string; mimeType: 'image/jpeg'; width: number; height: number }> {
-  const out = await resized(uri, AI_MAX_SIDE, 0.8, true);
-  if (!out.base64) throw new AppError('image_unreadable');
-  return { base64: out.base64, mimeType: 'image/jpeg', width: out.width, height: out.height };
 }
 
 /** Deletes a file the app stored itself (food photos or the profile picture); anything else is left alone. */

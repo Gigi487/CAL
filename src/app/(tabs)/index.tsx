@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { Camera, Copy, GlassWater, PenLine, ScanBarcode, Scale, Search, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, Copy, GlassWater, PencilLine, PenLine, ScanLine, Scale, Search, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { repos } from '@/database/client';
 import { useDay, useGoals, useWaterTotal } from '@/hooks/useData';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { useFormat } from '@/hooks/useFormat';
+import { useInsightText } from '@/hooks/useInsightText';
 import { useT } from '@/i18n';
 import { macroEnergyKcal } from '@/services/nutrition/calc';
 import { computeInsights } from '@/services/insights';
@@ -32,6 +33,7 @@ export default function HomeScreen() {
   const { t } = useT();
   const { width } = useWindowDimensions();
   const { num } = useFormat();
+  const insightText = useInsightText('insights');
   const settings = useSettings();
   const date = useAppStore((s) => s.selectedDate);
   const setDate = useAppStore((s) => s.setDate);
@@ -66,8 +68,8 @@ export default function HomeScreen() {
 
   // Four logging cells in one row; on very narrow phones they regroup two by two instead of shrinking.
   const actions: { icon: LucideIcon; label: string; onPress: () => void; color?: string }[] = [
-    { icon: Camera, label: t('home.quick.photo'), onPress: () => router.push({ pathname: '/scan', params: { mode: 'dish', date, meal: defaultMeal } }) },
-    { icon: ScanBarcode, label: t('home.quick.barcode'), onPress: () => router.push({ pathname: '/scan', params: { mode: 'barcode', date, meal: defaultMeal } }) },
+    { icon: PencilLine, label: t('home.quick.write'), onPress: () => router.push({ pathname: '/write', params: { date, meal: defaultMeal } }) },
+    { icon: ScanLine, label: t('home.quick.scan'), onPress: () => router.push({ pathname: '/scan', params: { date, meal: defaultMeal } }) },
     { icon: Search, label: t('home.quick.search'), onPress: () => router.push({ pathname: '/add', params: { date, meal: defaultMeal } }) },
     { icon: GlassWater, label: t('home.quick.water', { value: 250 }), onPress: addWater, color: c.acqua },
   ];
@@ -153,9 +155,25 @@ export default function HomeScreen() {
       </View>
 
       {insight ? (
-        <Txt variant="bodySmall" tone="ink2" style={[styles.insight, { borderBottomColor: c.line }]}>
-          {t(`insights.${insight.kind}`, { ...insight.params, meal: insight.params.meal ? t(`meals.${insight.params.meal}`) : '' })}
-        </Txt>
+        insight.kind === 'start_day' ? (
+          <Txt variant="bodySmall" tone="ink2" style={[styles.insight, { borderBottomColor: c.line }]}>
+            {insightText(insight)}
+          </Txt>
+        ) : (
+          // The one line Home has room for; the rest of the day, its meals and the week are one tap away.
+          <Tap
+            onPress={() => router.push({ pathname: '/insights', params: { date } })}
+            scale={1}
+            accessibilityRole="link"
+            accessibilityHint={t('home.insightHint')}
+            style={[styles.insight, styles.insightRow, { borderBottomColor: c.line }]}
+          >
+            <Txt variant="bodySmall" tone="ink2" style={styles.insightText}>
+              {insightText(insight)}
+            </Txt>
+            <ChevronRight size={18} color={c.ink3} />
+          </Tap>
+        )
       ) : null}
 
       <CopyFromYesterday visible={copyOpen} date={date} onClose={() => setCopyOpen(false)} />
@@ -214,6 +232,8 @@ const styles = StyleSheet.create({
   grid: { marginTop: 10 },
   // A ruled line of neutral observation after the day's content, not a card.
   insight: { marginHorizontal: 20, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
+  insightRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  insightText: { flex: 1 },
   more: { flexDirection: 'row', marginHorizontal: 20, marginTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
   moreItem: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 8 },
   moreLabel: { flexShrink: 1 },

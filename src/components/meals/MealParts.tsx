@@ -87,9 +87,12 @@ export function EntryRow({ entry, onPress, onLongPress }: { entry: MealEntry; on
   const { t } = useT();
   const { energy, quantity, grams } = useFormat();
   const e = energy(entry.nutrients.energyKcal);
-  const qty = entry.dataSource === 'quick_add' ? t('sources.quick_add') : quantity(entry.amount, entry.unit, entry.portionContext.servingLabel);
+  // ≈: an amount Cal estimated ("un po'", no quantity written); it stays marked in the diary.
+  const amount = quantity(entry.amount, entry.unit, entry.portionContext.servingLabel);
+  const qty = entry.dataSource === 'quick_add' ? t('sources.quick_add') : entry.isEstimated ? `≈ ${amount}` : amount;
+  const spoken = entry.isEstimated && entry.dataSource !== 'quick_add' ? `${amount} ${t('common.estimated')}` : qty;
   return (
-    <Tap onPress={onPress} onLongPress={onLongPress} scale={1} style={styles.entry} accessibilityLabel={`${entry.name}, ${qty}, ${e.value} ${e.unit}, ${t(`sources.${entry.dataSource}`)}`} accessibilityHint={t('entry.title')}>
+    <Tap onPress={onPress} onLongPress={onLongPress} scale={1} style={styles.entry} accessibilityLabel={`${entry.name}, ${spoken}, ${e.value} ${e.unit}, ${t(`sources.${entry.dataSource}`)}`} accessibilityHint={t('entry.title')}>
       <View style={styles.flex}>
         <Txt variant="body" numberOfLines={1}>
           {entry.name}

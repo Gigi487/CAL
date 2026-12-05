@@ -20,5 +20,5 @@ export type TableName =
   | 'weight'
   | 'recipes'
   | 'templates'
-  | 'assistant'
+  | 'rules'
   | 'images';

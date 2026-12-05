@@ -19,7 +19,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { db, repos } from '@/database/client';
 import migrations from '@/database/migrations/migrations';
 import { seedGenericFoods } from '@/database/seed';
-import { setAISettingsResolver } from '@/services/ai/client';
+import { removeLegacyKeys } from '@/services/legacy-keys';
 import { configureNotifications } from '@/services/notifications';
 import { startReminderSync } from '@/services/reminders';
 import { useAppStore } from '@/stores/app';
@@ -102,10 +102,7 @@ function Bootstrap({ children }: { children: ReactNode }) {
       seedGenericFoods(repos);
       repos.cache.purgeExpired();
       useAppStore.getState().loadSettings();
-      setAISettingsResolver(() => {
-        const s = useAppStore.getState().settings;
-        return { aiProvider: s?.aiProvider ?? null, aiModel: s?.aiModel ?? null };
-      });
+      void removeLegacyKeys(repos).catch((e: unknown) => logError('legacy-keys', e));
       void configureNotifications();
       startReminderSync();
       // One-time synchronisation with an external system (the database) after migrations.

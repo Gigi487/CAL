@@ -252,6 +252,21 @@ components:
     typography: "{typography.caption}"
     rounded: "{rounded.lg}"
     height: "70px"
+  write-entry:
+    backgroundColor: "{colors.surface-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.md}"
+    padding: "10px 16px"
+    height: "60px"
+  write-row:
+    textColor: "{colors.ink}"
+    typography: "{typography.body-strong}"
+    padding: "12px 20px"
+  write-row-heavy:
+    textColor: "{colors.warning}"
+    typography: "{typography.body-strong}"
+    padding: "12px 20px 12px 17px"
   notice:
     backgroundColor: "{colors.surface-2}"
     textColor: "{colors.ink-2}"

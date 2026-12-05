@@ -39,9 +39,6 @@ export function createProfileRepository(db: AppDatabase) {
         theme: st.theme as UserSettings['theme'],
         weightUnit: st.weightUnit as UserSettings['weightUnit'],
         energyUnit: st.energyUnit as UserSettings['energyUnit'],
-        aiProvider: (st.aiProvider as UserSettings['aiProvider']) ?? null,
-        aiModel: st.aiModel,
-        ocrProvider: (st.ocrProvider as UserSettings['ocrProvider']) ?? null,
         saveFoodPhotos: st.saveFoodPhotos,
         notifications: { ...DEFAULT_NOTIFICATIONS, ...notifications },
         goalProfile: parseJson<GoalProfile>(st.goalProfile, {}),
@@ -63,9 +60,6 @@ export function createProfileRepository(db: AppDatabase) {
       if (patch.theme !== undefined) set.theme = patch.theme;
       if (patch.weightUnit !== undefined) set.weightUnit = patch.weightUnit;
       if (patch.energyUnit !== undefined) set.energyUnit = patch.energyUnit;
-      if (patch.aiProvider !== undefined) set.aiProvider = patch.aiProvider;
-      if (patch.aiModel !== undefined) set.aiModel = patch.aiModel;
-      if (patch.ocrProvider !== undefined) set.ocrProvider = patch.ocrProvider;
       if (patch.saveFoodPhotos !== undefined) set.saveFoodPhotos = patch.saveFoodPhotos;
       if (patch.notifications !== undefined) set.notifications = toJson(patch.notifications);
       if (patch.goalProfile !== undefined) set.goalProfile = toJson(patch.goalProfile);

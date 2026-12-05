@@ -6,7 +6,6 @@ import { AppError, logError } from '@/utils/errors';
 import { normalizeSearch } from '@/utils/text';
 import { fetchOffProduct, mapOffProduct, searchOff, type OffProduct } from './openfoodfacts';
 import type { ExternalFoodCandidate } from './types';
-import { searchUsda } from './usda';
 
 const PRODUCT_TTL = 14 * 86_400_000;
 const NOT_FOUND_TTL = 2 * 86_400_000;
@@ -90,43 +89,35 @@ export async function lookupBarcode(repos: Repositories, raw: string, lang: 'it'
 
 export interface OnlineSearchResult {
   candidates: ExternalFoodCandidate[];
-  errors: ('openfoodfacts' | 'usda')[];
+  /** True when Open Food Facts could not be reached or answered with an error. */
+  error: boolean;
   offline: boolean;
 }
 
-/** Searches Open Food Facts and USDA, removing duplicates of each other and of local foods. */
+/** Searches Open Food Facts by name, leaving out duplicates and products already saved locally. */
 export async function searchOnline(repos: Repositories, query: string, lang: 'it' | 'en', signal?: AbortSignal): Promise<OnlineSearchResult> {
   const q = query.trim();
-  if (q.length < 3) return { candidates: [], errors: [], offline: false };
+  if (q.length < 3 || !ENV.offEnabled) return { candidates: [], error: false, offline: false };
   const cacheKey = `search:${lang}:${normalizeSearch(q)}`;
   const cached = repos.cache.get<ExternalFoodCandidate[]>(cacheKey);
-  if (cached) return { candidates: cached, errors: [], offline: false };
+  if (cached) return { candidates: cached, error: false, offline: false };
   if (!(await isOnline())) {
     const stale = repos.cache.getStale<ExternalFoodCandidate[]>(cacheKey);
-    return { candidates: stale?.value ?? [], errors: [], offline: true };
+    return { candidates: stale?.value ?? [], error: false, offline: true };
   }
 
-  const errors: OnlineSearchResult['errors'] = [];
-  const [off, usda] = await Promise.all([
-    ENV.offEnabled
-      ? dedupe(`off:${cacheKey}`, () => searchOff(q, signal))
-          .then((list) => list.map((p) => mapOffProduct(p, lang)).filter((c): c is ExternalFoodCandidate => c != null))
-          .catch((e) => {
-            logError('off:search', e);
-            errors.push('openfoodfacts');
-            return [] as ExternalFoodCandidate[];
-          })
-      : Promise.resolve([] as ExternalFoodCandidate[]),
-    searchUsda(q, signal).catch((e) => {
-      logError('usda:search', e);
-      errors.push('usda');
+  let error = false;
+  const off = await dedupe(`off:${cacheKey}`, () => searchOff(q, signal))
+    .then((list) => list.map((p) => mapOffProduct(p, lang)).filter((c): c is ExternalFoodCandidate => c != null))
+    .catch((e) => {
+      logError('off:search', e);
+      error = true;
       return [] as ExternalFoodCandidate[];
-    }),
-  ]);
+    });
 
   const seen = new Set<string>();
   const out: ExternalFoodCandidate[] = [];
-  for (const c of [...off, ...usda]) {
+  for (const c of off) {
     const sig = `${normalizeSearch(c.name)}|${normalizeSearch(c.brand ?? '')}`;
     if (seen.has(sig) || seen.has(c.key)) continue;
     if (repos.foods.findBySourceRef(c.source, c.sourceRef)) continue;
@@ -134,8 +125,8 @@ export async function searchOnline(repos: Repositories, query: string, lang: 'it
     seen.add(c.key);
     out.push(c);
   }
-  if (errors.length < 2) repos.cache.set(cacheKey, 'search', out, SEARCH_TTL);
-  return { candidates: out, errors, offline: false };
+  if (!error) repos.cache.set(cacheKey, 'search', out, SEARCH_TTL);
+  return { candidates: out, error, offline: false };
 }
 
 /** Saves a picked online result locally and returns its id. */

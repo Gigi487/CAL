@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { repos } from '@/database/client';
+import { useDbQuery } from '@/hooks/useDbQuery';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { shareExport, type ExportFormat } from '@/services/export';
@@ -11,7 +12,7 @@ import { addDays, todayKey } from '@/utils/date';
 import { Button, ConfirmDialog, Field, ListRow, Notice, Screen, SectionTitle, Segmented, TopBar, Txt } from '@/components/ui';
 import { CalendarSheet } from '@/components/meals/DayNavigator';
 
-type Danger = 'range' | 'all' | 'photos' | 'weight' | null;
+type Danger = 'range' | 'all' | 'photos' | 'weight' | 'rules' | null;
 
 export default function DataScreen() {
   const { t } = useT();
@@ -25,6 +26,7 @@ export default function DataScreen() {
   const [confirmText, setConfirmText] = useState('');
   const [photoBytes, setPhotoBytes] = useState(() => photosStorageBytes());
   const photoCount = repos.diary.photos(10000).length;
+  const ruleCount = useDbQuery(() => repos.rules.count(), [], ['rules']);
 
   const doExport = async () => {
     setExporting(true);
@@ -48,6 +50,7 @@ export default function DataScreen() {
         setPhotoBytes(0);
       }
       if (danger === 'weight') repos.weight.deleteAll();
+      if (danger === 'rules') repos.rules.deleteAll();
       toast(t('data.deleted'));
     } catch (e) {
       toastError(e);
@@ -94,6 +97,7 @@ export default function DataScreen() {
       <ListRow title={t('data.deleteHistoryRange')} subtitle={`${shortDate(start)} – ${shortDate(end)}`} danger onPress={() => setDanger('range')} />
       <ListRow title={t('data.deleteHistoryAll')} danger onPress={() => setDanger('all')} />
       <ListRow title={t('data.deleteWeight')} danger onPress={() => setDanger('weight')} />
+      <ListRow title={t('data.deleteRules')} subtitle={t('data.rulesCount', { count: ruleCount })} danger onPress={() => setDanger('rules')} />
       <ListRow title={t('data.deleteImages')} subtitle={t('data.storage', { value: size })} danger onPress={() => setDanger('photos')} />
 
       <CalendarSheet
@@ -108,8 +112,18 @@ export default function DataScreen() {
       />
       <ConfirmDialog
         visible={danger != null}
-        title={danger === 'photos' ? t('data.deleteImages') : danger === 'weight' ? t('data.deleteWeight') : danger === 'all' ? t('data.deleteHistoryAll') : t('data.deleteHistoryRange')}
-        body={danger === 'photos' ? t('data.deleteImagesBody', { count: photoCount, size }) : t('data.deleteHistoryBody')}
+        title={
+          danger === 'photos'
+            ? t('data.deleteImages')
+            : danger === 'weight'
+              ? t('data.deleteWeight')
+              : danger === 'rules'
+                ? t('data.deleteRules')
+                : danger === 'all'
+                  ? t('data.deleteHistoryAll')
+                  : t('data.deleteHistoryRange')
+        }
+        body={danger === 'photos' ? t('data.deleteImagesBody', { count: photoCount, size }) : danger === 'rules' ? t('rules.deleteAllBody') : t('data.deleteHistoryBody')}
         confirmLabel={t('common.delete')}
         cancelLabel={t('common.cancel')}
         destructive

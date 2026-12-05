@@ -1,13 +1,17 @@
 import { and, desc, eq, inArray, like, sql } from 'drizzle-orm';
-import type {
-  Food,
-  FoodCategory,
-  FoodSource,
-  MealType,
-  NutrientValues,
-  NutritionBasis,
-  ValueSources,
+import {
+  PORTION_UNITS,
+  type Food,
+  type FoodCategory,
+  type FoodSource,
+  type MealType,
+  type NutrientValues,
+  type NutritionBasis,
+  type PortionUnit,
+  type ValueSources,
 } from '@/types/domain';
+import type { TextFood } from '@/services/meal-text/types';
+import { toBaseQuantity } from '@/services/nutrition/portions';
 import { newId } from '@/utils/id';
 import { buildSearchText, normalizeSearch } from '@/utils/text';
 import { emitChange } from '../events';
@@ -357,6 +361,69 @@ export function createFoodsRepository(db: AppDatabase) {
       const ids = rows.map((r) => r.id as string);
       const ranked = new Map(this.rank(loadFoods(ids), '').map((r) => [r.food.id, r]));
       return ids.map((id) => ranked.get(id)).filter((r): r is FoodSearchItem => Boolean(r));
+    },
+
+    /**
+     * Every food as "Scrivi cosa hai mangiato" sees it: names, portions, energy and the
+     * user's habit (how often, and how much last time in the food's base unit). One
+     * query, read once when the screen opens.
+     */
+    textFoods(): TextFood[] {
+      const rows = db
+        .select({
+          id: s.foods.id,
+          name: s.foods.name,
+          brand: s.foods.brand,
+          altName: s.foods.altName,
+          source: s.foods.source,
+          category: s.foods.category,
+          servingSize: s.foods.servingSize,
+          servingLabel: s.foods.servingLabel,
+          pieceWeight: s.foods.pieceWeight,
+          packageSize: s.foods.packageSize,
+          density: s.foods.density,
+          basis: s.foodNutrition.basis,
+          kcal: s.foodNutrition.energyKcal,
+          useCount: s.foodUsage.useCount,
+          lastAmount: s.foodUsage.lastAmount,
+          lastUnit: s.foodUsage.lastUnit,
+        })
+        .from(s.foods)
+        .leftJoin(s.foodNutrition, eq(s.foodNutrition.foodId, s.foods.id))
+        .leftJoin(s.foodUsage, eq(s.foodUsage.foodId, s.foods.id))
+        .all();
+      return rows.map((r) => {
+        const basis: NutritionBasis = r.basis === '100ml' ? '100ml' : '100g';
+        let lastBaseAmount: number | null = null;
+        if (r.lastAmount != null && r.lastUnit && (PORTION_UNITS as readonly string[]).includes(r.lastUnit)) {
+          const conv = toBaseQuantity(r.lastAmount, r.lastUnit as PortionUnit, {
+            basis,
+            servingAmount: r.servingSize,
+            servingLabel: r.servingLabel,
+            pieceGrams: r.pieceWeight,
+            packageAmount: r.packageSize,
+            density: r.density,
+          });
+          lastBaseAmount = conv && conv.baseQuantity > 0 ? conv.baseQuantity : null;
+        }
+        return {
+          id: r.id,
+          name: r.name,
+          brand: r.brand,
+          altName: r.altName,
+          source: r.source as FoodSource,
+          category: r.category as FoodCategory,
+          basis,
+          servingSize: r.servingSize,
+          servingLabel: r.servingLabel,
+          pieceWeight: r.pieceWeight,
+          packageSize: r.packageSize,
+          density: r.density,
+          kcal100: r.kcal,
+          useCount: r.useCount ?? 0,
+          lastBaseAmount,
+        };
+      });
     },
 
     /** Foods the user created or saved from scans, for the personal database screen. */

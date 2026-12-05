@@ -49,3 +49,9 @@ export function niceRange(lo: number, hi: number, minSpan = 1): { min: number; m
   for (let t = min; t <= max + step / 2; t += step) ticks.push(Math.round(t * 1000) / 1000);
   return { min: Math.round(min * 1000) / 1000, max: Math.round(max * 1000) / 1000, ticks };
 }
+
+/** Italian elides the article before numbers read with a vowel: l'1%, l'8%, l'11%, l'80%. */
+export function italianArticle(n: number): 'il ' | "l'" {
+  const i = Math.floor(Math.abs(n));
+  return i === 1 || i === 8 || i === 11 || (i >= 80 && i <= 89) || (i >= 800 && i <= 899) ? "l'" : 'il ';
+}

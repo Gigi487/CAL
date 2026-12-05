@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { BookOpen, Bell, Cloud, Database, GlassWater, Images, Layers, MessageCircle, ChefHat, Scale, Sparkle, Target } from 'lucide-react-native';
+import { BookCheck, BookOpen, Bell, Cloud, Database, GlassWater, Images, Layers, Lightbulb, ChefHat, Scale, Target } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useT } from '@/i18n';
@@ -67,10 +67,10 @@ export default function ProfileScreen() {
       <ListRow icon={ChefHat} title={t('profile.recipes')} chevron onPress={() => router.push('/recipes')} />
       <ListRow icon={Layers} title={t('profile.templates')} chevron onPress={() => router.push('/templates')} />
       <ListRow icon={Images} title={t('profile.photos')} chevron onPress={() => router.push('/photos')} />
-      <ListRow icon={MessageCircle} title={t('profile.assistant')} chevron onPress={() => router.push('/assistant')} />
+      <ListRow icon={Lightbulb} title={t('profile.observations')} chevron onPress={() => router.push('/insights')} />
+      <ListRow icon={BookCheck} title={t('profile.rules')} chevron onPress={() => router.push('/rules')} />
 
       <Section title={t('profile.sections.app')} />
-      <ListRow icon={Sparkle} title={t('profile.ai')} chevron onPress={() => router.push('/settings/ai')} />
       <ListRow icon={Bell} title={t('profile.notifications')} chevron onPress={() => router.push('/settings/notifications')} />
       <View style={styles.setting}>
         <Txt variant="bodyStrong">{t('profile.theme')}</Txt>

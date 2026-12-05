@@ -252,6 +252,21 @@ components:
     typography: "{typography.caption}"
     rounded: "{rounded.lg}"
     height: "70px"
+  write-entry:
+    backgroundColor: "{colors.surface-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.md}"
+    padding: "10px 16px"
+    height: "60px"
+  write-row:
+    textColor: "{colors.ink}"
+    typography: "{typography.body-strong}"
+    padding: "12px 20px"
+  write-row-heavy:
+    textColor: "{colors.warning}"
+    typography: "{typography.body-strong}"
+    padding: "12px 20px 12px 17px"
   notice:
     backgroundColor: "{colors.surface-2}"
     textColor: "{colors.ink-2}"
@@ -351,7 +366,7 @@ The pantry legend. Data colours, not decoration.
 
 ### Tertiary
 Status, used sparingly and only for real states.
-- **Apricot** (#F0A04B; light #A85E0C) on **Apricot Wash** (#3A2A18; light #F7E3C9): suspect or unusual values to check. Flagged field borders at 2 dp, flagged table rows, flagged provenance marks, warning notices; and, as the one data use the owner asked for, the "+12 g oltre l'obiettivo" status of a macro row past its goal, so the overshoot reads at a glance.
+- **Apricot** (#F0A04B; light #A85E0C) on **Apricot Wash** (#3A2A18; light #F7E3C9): suspect or unusual values to check. Flagged field borders at 2 dp, flagged table rows, flagged provenance marks, warning notices, and a guessed amount that weighs on the day (an ≈ estimate of a food at 300 kcal per 100 g or more in the sentence rows); and, as the one data use the owner asked for, the "+12 g oltre l'obiettivo" status of a macro row past its goal, so the overshoot reads at a glance.
 - **Paprika** (#FF7A59; light #C2412A) on **Paprika Wash** (#3D1F1A; light #F8DED6): failures and destructive actions only. Error field borders and messages, error notices and snackbars, the danger button.
 
 ### Neutral
@@ -463,10 +478,10 @@ A 44 dp pill outlined in Aubergine Rule, segments split by 2 px hairlines; the s
 - **Shadow Strategy:** none (see Elevation & Depth).
 - **Border:** none.
 - **Internal Padding:** 16 dp.
-- **Use:** only for a tonal summary block on detail screens (food, meal, goals, package review). Home and lists use ruled rows instead; the daily insight is a ruled line, not a card.
+- **Use:** only for a tonal summary block on detail screens (food, meal, goals, the observations of a day or a week). Home and lists use ruled rows instead; the daily insight is a ruled line, not a card.
 
 ### Quick actions
-Four logging cells under the strip: Aubergine Shelf tiles, 70 dp tall, 16 dp corners, 8 dp apart, a 24 dp Lucide icon in semola-text (acqua for water) over a centred caption ("Fotografa", "Barcode", "Cerca", "+250 ml"); light haptic. Further actions sit in one ruled row of text actions with 18 dp semola-text icons, divided by vertical hairlines.
+Four logging cells under the strip: Aubergine Shelf tiles, 70 dp tall, 16 dp corners, 8 dp apart, a 24 dp Lucide icon in semola-text (acqua for water) over a centred caption ("Scrivi", "Scansiona", "Cerca", "+250 ml"); light haptic. Further actions sit in one ruled row of text actions with 18 dp semola-text icons, divided by vertical hairlines.
 
 ### Inputs / Fields
 - **Style:** outlined Material field, Aubergine Shelf fill, 12 dp corners, 52 dp minimum height (96 dp multiline), 14 dp side padding, 1 dp Aubergine Rule border; label above in label type and Lilac Ash, help below in caption.
@@ -488,6 +503,17 @@ Four logging cells under the strip: Aubergine Shelf tiles, 70 dp tall, 16 dp cor
 - **Snackbar:** plate tone, 12 dp corners, 52 dp minimum, 12 dp from the screen edges; body-small message with a body-strong action such as "Annulla"; enters with a 200 ms fade-up and leaves with a 150 ms fade-down; error snackbars use Paprika Wash.
 - **Empty states:** centred, a 56 dp Raised Aubergine disc with a 26 dp icon, title, body in Lilac Ash (max 320 dp) and a tonal action.
 - **Skeletons:** Loading Shelf blocks at 8 dp corners with a slow 900 ms opacity pulse, static under reduced motion.
+
+### Write entry and sentence rows ("Scrivi cosa hai mangiato")
+- **Write entry:** at the top of a meal, a pressable that looks like a field: Aubergine Shelf fill, 1 dp Aubergine Rule border, 12 dp corners, 60 dp minimum, 16 dp sides; a 20 dp PencilLine in semola-text, then "Scrivi cosa hai mangiato" in body-strong over a one-line caption in Dusk Ash. Light haptic, press scale 0.98. It opens the full-screen write screen with the keyboard up; the sentence is never typed in place.
+- **Write screen:** a multiline field under the top bar, the meal chips and a date chip preselected from the sentence (with a body-small "Pasto e giorno presi dalla frase: «ieri sera»" line), then the rows to confirm, and three example sentences as tappable body-small lines in Lilac Ash while the field is empty. Footer: the total in tabular body-strong ("≈ 820 kcal", ≈ when any amount is a guess) over the count in caption ("3 voci"), and the large filled "Aggiungi a Pranzo".
+- **Food row:** ruled list row, 20 dp sides, 12 dp vertical, Faint Rule hairline. Name in body-strong (tap to change the food) over the words as written in caption Lilac Ash, with "imparato da te" when a learned rule chose the food; on the right the amount in tabular body-strong, prefixed "≈ " when Cal guessed it, and the kcal in tabular caption under it. Under that, when the amount was guessed, the Poco / Normale / Tanto chips (one-off, they teach nothing); then a 104 dp grams field (one decimal, "g" or "ml" suffix) with 40 dp change and remove icon buttons in Lilac Ash, kept as one group on the right under the amount. The chips never break across lines: when they and the group do not fit side by side (a 412 dp phone), the group moves to its own line.
+- **Heavy estimate:** a guessed amount of a food at 300 kcal per 100 g or more (oil, butter, cheese, nuts, sugar, sauces) is the only row that is highlighted: a 3 dp apricot left edge (the row's padding drops to 17 dp so the text stays on the gutter), the amount in apricot, and the caption "Molto calorico: controlla la quantità." in apricot. Every other estimate keeps only its ≈, so the highlight stays rare enough to mean something.
+- **Unmatched row:** the words in quotes, "Non trovato nel tuo database" in caption, and a tonal "Cerca «…»" button that opens the search already filled. A sentence with no food at all shows an info notice and a "Cerca nel database" button, never an error.
+- **In the diary:** an entry logged from a guess keeps "≈" before its amount until the user sets the quantity.
+
+### Observations
+Neutral sentences computed on the phone from the logged numbers, never advice. The day's observation on Home is a ruled line with a chevron that opens the Observations screen; the meal screen carries an "Osservazioni" card (tonal level 2) under the composition. The Observations screen: the day's sentences in a tonal card, then the meals as list rows (meal name, its first observation as the subtitle, chevron to the meal), then the last seven days in a second card, closing with the body-small note that these describe the numbers and are not medical advice. Each sentence is a body-small bullet line with its figures inline, in ink when it notes something going well and in Lilac Ash otherwise; no icons, no colour, no scores.
 
 ### Sheets and dialogs
 - **Bottom sheet:** Aubergine Shelf with 28 dp top corners, a 36 by 4 dp handle in Aubergine Rule, title-large header; height follows content up to 90%; springs in (damping 26, stiffness 260), closes on scrim tap, Back, or a swipe past 120 dp.
@@ -524,7 +550,7 @@ The period's weighings grouped by calendar week, newest first, 30 rows at a time
 - **Split bar:** a 14 dp, 8 dp-cornered bar of energy shares with swatch labels underneath.
 
 ### Scanner viewfinder
-Camera chrome is theme-independent: mozzarella icons and labels on black, 48 dp icon buttons on an aubergine scrim at 55%, a 16 dp-cornered guide frame with a 2 dp mozzarella outline that turns semola when a barcode locks, and mode pills that fill with mozzarella at 16% and turn the label semola when selected.
+Camera chrome is theme-independent: mozzarella icons and labels on black, 48 dp icon buttons (close, torch, gallery) on an aubergine scrim at 55%, and one 16 dp-cornered guide frame with a 2 dp mozzarella outline that turns semola while a barcode is looked up. There are no modes: a barcode is read on its own as soon as it enters the frame, and the round shutter (semola ring, mozzarella core) reads the nutrition table in the frame. Under the frame, a body-strong hint ("Inquadra il codice a barre o la tabella nutrizionale") over a body-small line in mozzarella at 82%, both with a soft text shadow.
 
 ## Do's and Don'ts
 

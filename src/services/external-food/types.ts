@@ -3,7 +3,7 @@ import type { FoodInput } from '@/database/repositories';
 /** A food found online, not yet saved locally. */
 export interface ExternalFoodCandidate {
   key: string;
-  source: 'openfoodfacts' | 'usda';
+  source: 'openfoodfacts';
   sourceRef: string;
   name: string;
   brand: string | null;

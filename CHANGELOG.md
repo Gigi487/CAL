@@ -2,6 +2,30 @@
 
 Le versioni seguono il [versionamento semantico](https://semver.org/lang/it/). La versione dell'app è in `app.config.ts` (`version` e `android.versionCode`).
 
+## [1.1.0] — 2026-12-05
+
+Cal funziona tutto sul telefono: niente IA in cloud, niente chiavi API.
+
+### Novità
+- **Scrivi cosa hai mangiato.** Dalla Home, dal pasto o da Aggiungi scrivi (o detti con il microfono della tastiera) una frase come "ieri a pranzo pasta con un po' d'olio e mezzo cornetto con due bustine di zucchero". Cal la legge sul telefono con regole fisse: usa solo parole della frase, quindi non inventa alimenti né numeri, e preseleziona pasto e giorno. Gli alimenti si abbinano prima a quello che Cal ha imparato da te, poi ai tuoi alimenti, ricette e pasti abituali, ai prodotti scansionati e infine al database. Le quantità diventano grammi per quell'alimento: un cucchiaio d'olio non pesa come un cucchiaio di zucchero.
+- Ogni riga mostra alimento, grammi e calorie. Le quantità stimate hanno il segno ≈ e i pulsanti Poco, Normale e Tanto; sono evidenziate solo quelle che pesano davvero (alimenti molto calorici). Si può cambiare alimento, scrivere i grammi o togliere la riga. Un alimento non trovato apre la ricerca già compilata, e una frase senza alimenti riconosciuti porta alla ricerca, mai a un errore.
+- Le stime restano marcate ≈ anche nel diario finché non cambi la quantità. La frase si può salvare come pasto abituale; nessun piatto viene creato in automatico.
+- **Cal impara, alimento per alimento.** Se cambi l'alimento abbinato ricorda la parola; se scrivi i grammi ricorda la porzione, la parola vaga o l'unità per quell'alimento ("un po'" d'olio = 8 g non cambia "un po'" di patate). Vale l'ultima correzione. Le regole si rivedono e si cancellano in Profilo › Cosa ha imparato Cal, sono incluse nell'esportazione e si eliminano da Dati.
+- **Osservazioni**, calcolate da Cal con regole fisse sui dati registrati: per la giornata (tocca l'osservazione in Home), per ogni pasto (nella schermata del pasto) e per gli ultimi 7 giorni.
+- Scanner senza modalità: il codice a barre si legge da solo, la tabella nutrizionale con lo scatto. Anche una foto dalla galleria: Cal cerca prima il codice, poi la tabella.
+- Home: le azioni rapide sono Scrivi, Scansiona, Cerca e +250 ml. In Aggiungi, una frase intera si può leggere come frase.
+- Database: peso del singolo pezzo per frutta secca, olive, fragole e ciliegie ("qualche mandorla", "dieci olive"); nuovi Panino (rosetta), Spaghetti allo scoglio e Risotto ai frutti di mare. Entrano anche nelle installazioni esistenti.
+
+### Tolto
+- IA in cloud (Gemini, Anthropic, OpenAI), chiavi API e Profilo › Intelligenza artificiale.
+- Modalità Piatto, Alimento e Confezione dello scanner, trascrizione dell'etichetta con l'IA, assistente, analisi del pasto con l'IA, OCR Google Vision, ricerca USDA. La ricerca online per nome resta su Open Food Facts.
+- All'aggiornamento Cal cancella dal telefono le chiavi salvate e la cronologia dell'assistente. Le voci del diario registrate con l'IA restano, con la loro provenienza.
+
+### Sviluppo
+- Lettura delle frasi in `src/services/meal-text` (tabelle di parole, divisione, abbinamento, grammi), correzioni e apprendimento in `src/features/write`, regole nella nuova tabella `food_rules`.
+- Banco di prova di 73 frasi: tutte capite per intero, nessun alimento inventato (soglia concordata: almeno il 90%).
+- Lo script di build ripunta da sé la giunzione se il progetto è stato spostato e allinea sempre il progetto Android a `app.config.ts`.
+
 ## [1.0.1] — 2026-12-04
 
 ### App

@@ -86,27 +86,36 @@ export interface NumberFieldProps extends Omit<FieldProps, 'value' | 'onChangeTe
 const fmt = (v: number | null, decimals: number) =>
   v == null ? '' : String(Math.round(v * 10 ** decimals) / 10 ** decimals).replace('.', ',');
 
+// A trailing separator ("72," while typing the decimal) still means 72.
+const parseTyped = (s: string) => parseLocaleNumber(s.replace(/[.,]$/, ''));
+
 /**
  * Numeric field accepting Italian and English notation ("12,5" / "12.5"). Keeps the
  * user's text while typing and reports a parsed number, or null when the text is empty,
  * invalid or outside [min, max]. It never clamps what is being typed: clamping on every
  * keystroke turned the first digit of "72" into the minimum (20) before the second could
  * be entered. An out-of-range value is explained under the field once the user leaves it.
+ * A parent may ignore null and keep its value (a food row always has an amount): the
+ * emptied field then stays empty while the user types the new number, and shows the
+ * kept value again if the user leaves it empty.
  */
 export function NumberField({ value, onChange, decimals = 1, step = 1, min = 0, max = 100000, stepper, error, onFocus, onBlur, ...rest }: NumberFieldProps) {
   const { t } = useT();
   const { c } = useTheme();
   const [text, setText] = useState(fmt(value, decimals));
-  const [seen, setSeen] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
+  // What the field last reported, until the parent's value moves: its echo is not an external change.
+  const [reported, setReported] = useState<number | null | undefined>(undefined);
   const [left, setLeft] = useState(false);
-  // Follow external value changes (stepper, presets) without clobbering what the user types.
-  if (seen !== value) {
-    setSeen(value);
-    if (parseLocaleNumber(text.replace(/[.,]$/, '')) !== value) setText(fmt(value, decimals));
+  // Follow external value changes (stepper, presets, chips) without clobbering what the user
+  // types. Comparing with the previous value, not with what was reported, keeps an emptied
+  // field empty when the parent ignores the null: its value has not moved.
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setReported(undefined);
+    if (value !== reported && parseTyped(text) !== value) setText(fmt(value, decimals));
   }
 
-  // A trailing separator ("72," while typing the decimal) still means 72.
-  const parseTyped = (s: string) => parseLocaleNumber(s.replace(/[.,]$/, ''));
   const parsed = parseTyped(text);
   const outOfRange = parsed != null && (parsed < min || parsed > max);
   const rangeError = left && outOfRange ? t('validation.range', { min: fmt(min, decimals), max: fmt(max, decimals) }) : null;
@@ -117,14 +126,14 @@ export function NumberField({ value, onChange, decimals = 1, step = 1, min = 0, 
     const n = parseTyped(cleaned);
     const next = n != null && n >= min && n <= max ? n : null;
     // Remember what we reported so the parent's echo does not overwrite the typed text.
-    setSeen(next);
+    setReported(next);
     onChange(next);
   };
   const bump = (dir: 1 | -1) => {
     const base = value ?? (parsed != null ? Math.min(max, Math.max(min, parsed)) : min);
     const next = Math.min(max, Math.max(min, Math.round((base + dir * step) * 1000) / 1000));
     setText(fmt(next, decimals));
-    setSeen(next);
+    setReported(next);
     onChange(next);
   };
   const fieldProps = {
@@ -140,6 +149,8 @@ export function NumberField({ value, onChange, decimals = 1, step = 1, min = 0, 
     },
     onBlur: (e: Parameters<NonNullable<FieldProps['onBlur']>>[0]) => {
       setLeft(true);
+      // Left empty while the parent kept its value: show the amount that still counts.
+      if (parsed == null && value != null) setText(fmt(value, decimals));
       onBlur?.(e);
     },
   };

@@ -13,13 +13,13 @@ export interface OcrLine {
   confidence?: number | null;
 }
 
-/** Provider-independent OCR output. Lines keep their geometry when the provider has it. */
+/** OCR output. Lines keep their geometry (ML Kit always reports it; test fixtures may not). */
 export interface OcrDocument {
   text: string;
   width?: number;
   height?: number;
   lines: OcrLine[];
-  provider: 'mlkit' | 'google-vision' | 'ai';
+  provider: 'mlkit';
 }
 
 export interface OcrProvider {

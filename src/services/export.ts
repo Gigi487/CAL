@@ -47,6 +47,8 @@ export function buildExport(repos: Repositories, opts: ExportOptions): { content
   const personalFoods = repos.foods.personal();
   const recipes = repos.recipes.list().map((r) => repos.recipes.get(r.id)).filter(Boolean);
   const goals = repos.profile.goalHistory();
+  // Learned rules are not dated: they are exported whole, whatever the range.
+  const rules = repos.rules.listByFood();
   const stamp = `${opts.start}_${opts.end}`;
 
   if (opts.format === 'json') {
@@ -79,6 +81,9 @@ export function buildExport(repos: Repositories, opts: ExportOptions): { content
       weight,
       personalFoods: personalFoods.map((f) => ({ name: f.name, brand: f.brand, basis: f.basis, nutrients: f.nutrients, barcodes: f.barcodes, source: f.source, ingredients: f.ingredientsText })),
       recipes,
+      learnedRules: rules.flatMap((g) =>
+        g.rules.map((r) => ({ food: g.name, brand: g.brand, kind: r.kind, word: r.word, written: r.written, quantity: r.quantity, unit: r.quantity == null ? null : g.basis === '100ml' ? 'ml' : 'g', updatedAt: new Date(r.updatedAt).toISOString() })),
+      ),
     };
     return { content: JSON.stringify(doc, null, 2), fileName: `cal-export-${stamp}.json`, mimeType: 'application/json' };
   }
@@ -113,6 +118,13 @@ export function buildExport(repos: Repositories, opts: ExportOptions): { content
   for (const r of recipes) {
     if (!r) continue;
     for (const i of r.ingredients) lines.push(csvRow([r.name, r.servings, r.finalWeightG, i.name, i.amount, i.unit, r.nutrition.total.energyKcal]));
+  }
+  section('regole_imparate');
+  lines.push(csvRow(['alimento', 'marca', 'tipo', 'parola', 'scritto', 'quantita', 'unita', 'aggiornata']));
+  for (const g of rules) {
+    for (const r of g.rules) {
+      lines.push(csvRow([g.name, g.brand, r.kind, r.word, r.written, r.quantity, r.quantity == null ? null : g.basis === '100ml' ? 'ml' : 'g', new Date(r.updatedAt).toISOString()]));
+    }
   }
   // BOM so spreadsheet apps detect UTF-8 (accents in food names).
   return { content: `﻿${lines.join('\r\n')}`, fileName: `cal-export-${stamp}.csv`, mimeType: 'text/csv' };

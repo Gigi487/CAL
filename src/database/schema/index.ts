@@ -46,9 +46,6 @@ export const userSettings = sqliteTable('user_settings', {
   theme: text('theme').notNull().default('dark'),
   weightUnit: text('weight_unit').notNull().default('kg'),
   energyUnit: text('energy_unit').notNull().default('kcal'),
-  aiProvider: text('ai_provider'),
-  aiModel: text('ai_model'),
-  ocrProvider: text('ocr_provider'),
   saveFoodPhotos: integer('save_food_photos', { mode: 'boolean' }).notNull().default(true),
   /** JSON, see NotificationPreferences in src/types/domain.ts */
   notifications: text('notifications'),
@@ -114,7 +111,7 @@ export const foods = sqliteTable(
     /** JSON string[] of E-numbers */
     additives: text('additives'),
     imageUri: text('image_uri'),
-    /** generic | openfoodfacts | usda | label | ai | user | recipe */
+    /** generic | openfoodfacts | label | user | recipe (usda and ai: foods saved up to 1.0.1) */
     source: text('source').notNull(),
     sourceRef: text('source_ref'),
     isVerified: integer('is_verified', { mode: 'boolean' }).notNull().default(false),
@@ -192,6 +189,36 @@ export const favoriteFoods = sqliteTable('favorite_foods', {
     .references(() => foods.id, { onDelete: 'cascade' }),
   createdAt: integer('created_at').notNull().default(now),
 });
+
+/**
+ * What Cal learned from the corrections made in "Scrivi cosa hai mangiato". Every rule
+ * belongs to one food, so the same vague word or unit can weigh differently for each:
+ *   alias    written words -> food                  "cornetto" -> Cornetto alla crema
+ *   portion  food -> usual quantity                  Pasta -> 90 g
+ *   vague    vague word + food -> quantity           "un po'" + Olio extravergine -> 8 g
+ *   unit     unit + food -> quantity of one unit     "bustina" + Zucchero -> 4 g
+ * Quantities are in the food's basis unit (g, or ml for foods per 100 ml). The latest
+ * correction replaces the previous value.
+ */
+export const foodRules = sqliteTable(
+  'food_rules',
+  {
+    id: text('id').primaryKey(),
+    /** alias | portion | vague | unit */
+    kind: text('kind').notNull(),
+    foodId: text('food_id')
+      .notNull()
+      .references(() => foods.id, { onDelete: 'cascade' }),
+    /** alias: normalised written words; vague: canonical word; unit: canonical unit; portion: '' */
+    word: text('word').notNull().default(''),
+    /** The words as the user last wrote them, for the list in Profilo ("un po'", "bustine"). */
+    written: text('written'),
+    /** Basis quantity (g or ml); null for aliases. */
+    quantity: real('quantity'),
+    ...timestamps(),
+  },
+  (t) => [uniqueIndex('food_rules_kind_word_food_idx').on(t.kind, t.word, t.foodId), index('food_rules_food_idx').on(t.foodId)],
+);
 
 /** RecentFood + frequency: one row per food, updated every time it is logged. */
 export const foodUsage = sqliteTable(
@@ -403,16 +430,6 @@ export const externalCache = sqliteTable(
   (t) => [index('external_cache_expires_idx').on(t.expiresAt)],
 );
 
-export const assistantMessages = sqliteTable(
-  'assistant_messages',
-  {
-    id: text('id').primaryKey(),
-    role: text('role').notNull(),
-    content: text('content').notNull(),
-    createdAt: integer('created_at').notNull().default(now),
-  },
-  (t) => [index('assistant_messages_created_idx').on(t.createdAt)],
-);
 
 export const deletedRecords = sqliteTable(
   'deleted_records',

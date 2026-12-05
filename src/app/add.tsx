@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Camera, Globe, PenLine, ScanBarcode, Search, X, Zap } from 'lucide-react-native';
+import { Globe, PencilLine, PenLine, ScanLine, Search, X, Zap } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { repos } from '@/database/client';
@@ -29,11 +29,12 @@ export default function AddFoodScreen() {
   const lastPortion = (r: FoodSearchItem) =>
     r.lastAmount && r.lastUnit && (PORTION_UNITS as readonly string[]).includes(r.lastUnit) ? quantity(r.lastAmount, r.lastUnit as PortionUnit, r.food.servingLabel) : null;
   const online = useOnline();
-  const params = useLocalSearchParams<{ date?: string; meal?: MealType }>();
+  const params = useLocalSearchParams<{ date?: string; meal?: MealType; q?: string }>();
   const date = params.date ?? useAppStore.getState().selectedDate ?? todayKey();
   const [meal, setMeal] = useState<MealType>(params.meal && MEAL_TYPES.includes(params.meal) ? params.meal : mealForNow());
-  const [query, setQuery] = useState('');
-  const [debounced, setDebounced] = useState('');
+  // "q": a sentence "Scrivi cosa hai mangiato" could not read, handed over to the search.
+  const [query, setQuery] = useState(params.q ?? '');
+  const [debounced, setDebounced] = useState((params.q ?? '').trim());
   const [tab, setTab] = useState<Tab>('recent');
   const [onlineState, setOnlineState] = useState<{ loading: boolean; results: ExternalFoodCandidate[]; error: boolean; offline: boolean; query: string } | null>(null);
   const controller = useRef<AbortController | null>(null);
@@ -71,7 +72,7 @@ export default function AddFoodScreen() {
     setOnlineState({ loading: true, results: [], error: false, offline: false, query: debounced });
     try {
       const res = await searchOnline(repos, debounced, lang, ctrl.signal);
-      if (!ctrl.signal.aborted) setOnlineState({ loading: false, results: res.candidates, error: res.errors.length > 0, offline: res.offline, query: debounced });
+      if (!ctrl.signal.aborted) setOnlineState({ loading: false, results: res.candidates, error: res.error, offline: res.offline, query: debounced });
     } catch (e) {
       if (!ctrl.signal.aborted) {
         setOnlineState(null);
@@ -121,7 +122,7 @@ export default function AddFoodScreen() {
             maxFontSizeMultiplier={1.6}
           />
           {query ? <IconButton icon={X} label={t('common.close')} onPress={() => setQuery('')} size={40} /> : null}
-          <IconButton icon={ScanBarcode} label={t('scanner.modes.barcode')} onPress={() => router.push({ pathname: '/scan', params: { mode: 'barcode', date, meal } })} size={40} />
+          <IconButton icon={ScanLine} label={t('home.quick.scan')} onPress={() => router.push({ pathname: '/scan', params: { date, meal } })} size={40} />
         </View>
       </View>
       <MealPicker value={meal} onChange={setMeal} />
@@ -161,7 +162,7 @@ export default function AddFoodScreen() {
               {shownOnline.results.map((cand) => (
                 <FoodRow
                   key={cand.key}
-                  data={{ name: cand.name, brand: cand.brand, basis: cand.basis, energyKcal: cand.energyKcal, protein: cand.protein, carbs: cand.carbs, fat: cand.fat, imageUri: cand.imageUrl, meta: cand.source === 'usda' ? 'USDA' : 'Open Food Facts' }}
+                  data={{ name: cand.name, brand: cand.brand, basis: cand.basis, energyKcal: cand.energyKcal, protein: cand.protein, carbs: cand.carbs, fat: cand.fat, imageUri: cand.imageUrl, meta: 'Open Food Facts' }}
                   onPress={() => {
                     try {
                       openFood(saveCandidate(repos, cand));
@@ -185,6 +186,9 @@ export default function AddFoodScreen() {
           ) : null}
 
           <View style={styles.createRow}>
+            {/\s/.test(debounced) ? (
+              <Button label={t('add.asSentence')} variant="text" icon={PencilLine} onPress={() => router.replace({ pathname: '/write', params: { date, meal, text: debounced } })} />
+            ) : null}
             <Button label={t('add.createFood')} variant="text" icon={PenLine} onPress={() => router.push({ pathname: '/food/edit', params: { date, meal, log: '1', name: debounced } })} />
             <Button label={t('add.quickAdd')} variant="text" icon={Zap} onPress={() => router.push({ pathname: '/quick-add', params: { date, meal } })} />
           </View>
@@ -192,7 +196,8 @@ export default function AddFoodScreen() {
       ) : (
         <View>
           <View style={styles.shortcuts}>
-            <ListRow icon={Camera} title={t('home.quick.photo')} onPress={() => router.push({ pathname: '/scan', params: { mode: 'dish', date, meal } })} />
+            {/* Replaces this screen: after adding, back leads where Aggiungi was opened from. */}
+            <ListRow icon={PencilLine} title={t('meal.write')} subtitle={t('meal.writeHelp')} onPress={() => router.replace({ pathname: '/write', params: { date, meal } })} />
             <ListRow icon={PenLine} title={t('add.createFood')} onPress={() => router.push({ pathname: '/food/edit', params: { date, meal, log: '1' } })} />
             <ListRow icon={Zap} title={t('add.quickAdd')} subtitle={t('add.quickAddBody')} onPress={() => router.push({ pathname: '/quick-add', params: { date, meal } })} />
           </View>

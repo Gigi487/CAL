@@ -1,4 +1,4 @@
-import { formatNumber, niceRange, niceScale } from '../number';
+import { formatNumber, italianArticle, niceRange, niceScale } from '../number';
 import { parseLocaleNumber } from '../text';
 import { addDays, dateRange, isValidDateKey, isValidTimeKey, startOfWeek, toDateKey } from '../date';
 
@@ -65,5 +65,13 @@ describe('niceRange', () => {
 
   it('never returns an empty axis', () => {
     expect(niceRange(Infinity, -Infinity)).toEqual({ min: 0, max: 1, ticks: [0, 1] });
+  });
+});
+
+describe('italianArticle', () => {
+  it("elide l'articolo davanti ai numeri che si leggono con una vocale", () => {
+    expect([1, 8, 11, 18, 23, 80, 89, 100, 1.5, 8.4].map(italianArticle)).toEqual([
+      "l'", "l'", "l'", 'il ', 'il ', "l'", "l'", 'il ', "l'", "l'",
+    ]);
   });
 });

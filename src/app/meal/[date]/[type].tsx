@@ -1,27 +1,28 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookmarkPlus, CalendarDays, Copy, ImagePlus, MessageCircle, Plus, Trash2 } from 'lucide-react-native';
+import { BookmarkPlus, CalendarDays, Copy, ImagePlus, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { repos } from '@/database/client';
 import { useDay, useGoals } from '@/hooks/useData';
 import { useFormat } from '@/hooks/useFormat';
+import { useInsightText } from '@/hooks/useInsightText';
 import { useT } from '@/i18n';
-import { analyzeMeal } from '@/services/ai/tasks';
-import type { MealAnalysis } from '@/services/ai/schemas';
 import { deletePhoto, storePhoto } from '@/services/images';
+import { computeMealInsights } from '@/services/insights';
 import { confirmPastDayEdit } from '@/stores/past-day';
 import { toast, toastError } from '@/stores/toast';
 import { useTheme } from '@/theme';
 import { MEAL_TYPES, type MealEntry, type MealType } from '@/types/domain';
 import { isValidTimeKey } from '@/utils/date';
-import { Button, Card, ConfirmDialog, EmptyState, Field, ListRow, Notice, Screen, SectionTitle, Sheet, Skeleton, Tap, TopBar, Txt } from '@/components/ui';
+import { Button, Card, ConfirmDialog, EmptyState, Field, ListRow, Screen, SectionTitle, Sheet, Tap, TopBar, Txt } from '@/components/ui';
 import { NutrientTable } from '@/components/nutrition/NutrientTable';
 import { MacroBand } from '@/components/nutrition/Summary';
 import { EntryRow, MealPicker } from '@/components/meals/MealParts';
 import { EntryActionsSheet } from '@/components/meals/EntryActions';
 import { CalendarSheet } from '@/components/meals/DayNavigator';
 import { usePastDayWarning } from '@/components/meals/PastDayConfirm';
+import { WriteEntry } from '@/components/meals/WriteEntry';
 
 function ScaleRow({ label, value, onChange }: { label: string; value: number | null; onChange: (v: number | null) => void }) {
   const { c, radius } = useTheme();
@@ -59,8 +60,9 @@ function ScaleRow({ label, value, onChange }: { label: string; value: number | n
 
 export default function MealScreen() {
   const { radius } = useTheme();
-  const { t, lang } = useT();
+  const { t } = useT();
   const { energy, fullDate, shortDate } = useFormat();
+  const insightText = useInsightText('mealInsights');
   const params = useLocalSearchParams<{ date: string; type: MealType }>();
   const date = params.date;
   const type: MealType = MEAL_TYPES.includes(params.type) ? params.type : 'other';
@@ -75,9 +77,10 @@ export default function MealScreen() {
   const [templateOpen, setTemplateOpen] = useState(false);
   const [templateName, setTemplateName] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [analysis, setAnalysis] = useState<{ loading: boolean; data: MealAnalysis | null; error: string | null } | null>(null);
   const name = t(`meals.${type}`);
   const e = energy(meal.totals.energyKcal);
+  // Fixed rules on the numbers in the diary: instant, offline, the same every time.
+  const insights = computeMealInsights({ meal, goals });
 
   const pastDayWarning = usePastDayWarning(date);
 
@@ -119,22 +122,6 @@ export default function MealScreen() {
       }
     });
 
-  const runAnalysis = async () => {
-    setAnalysis({ loading: true, data: null, error: null });
-    try {
-      const { data } = await analyzeMeal({
-        mealName: name,
-        lang,
-        entries: meal.entries.map((x) => ({ name: x.name, grams: Math.round(x.baseQuantity), kcal: x.nutrients.energyKcal ?? null, protein: x.nutrients.protein ?? null, carbs: x.nutrients.carbs ?? null, fat: x.nutrients.fat ?? null, fiber: x.nutrients.fiber ?? null })),
-        goalsText: `${goals.calories} kcal, P ${goals.protein} g, C ${goals.carbs} g, F ${goals.fat} g, fibre ${goals.fiber} g`,
-      });
-      setAnalysis({ loading: false, data, error: null });
-    } catch (err) {
-      const code = (err as { code?: string }).code ?? 'unknown';
-      setAnalysis({ loading: false, data: null, error: t(`errors.${code}`) });
-    }
-  };
-
   const addPhoto = async () => {
     try {
       const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
@@ -151,6 +138,7 @@ export default function MealScreen() {
     <Screen
       header={<TopBar title={name} subtitle={fullDate(date)} actions={[{ icon: Plus, label: t('diary.addToMeal', { meal: name }), onPress: () => router.push({ pathname: '/add', params: { date, meal: type } }) }]} />}
     >
+      <WriteEntry date={date} meal={type} style={styles.write} />
       {meal.entries.length === 0 ? (
         <EmptyState title={t('meal.empty')} action={{ label: t('diary.addToMeal', { meal: name }), onPress: () => router.push({ pathname: '/add', params: { date, meal: type } }) }} />
       ) : (
@@ -171,6 +159,20 @@ export default function MealScreen() {
           <View style={styles.gutter}>
             <NutrientTable values={meal.totals} header={t('meal.composition')} />
           </View>
+          {insights.length > 0 ? (
+            <>
+              <SectionTitle title={t('meal.observations')} />
+              <View style={styles.gutter}>
+                <Card tone={2} style={styles.observations}>
+                  {insights.map((o) => (
+                    <Txt key={o.kind} variant="bodySmall" tone={o.tone === 'positive' ? 'ink' : 'ink2'}>
+                      {`• ${insightText(o)}`}
+                    </Txt>
+                  ))}
+                </Card>
+              </View>
+            </>
+          ) : null}
         </>
       )}
 
@@ -212,29 +214,6 @@ export default function MealScreen() {
 
       {meal.entries.length > 0 ? (
         <>
-          <SectionTitle title={t('meal.analysisTitle')} />
-          <View style={styles.gutter}>
-            {analysis?.loading ? (
-              <View style={styles.analysis}>
-                <Skeleton height={16} />
-                <Skeleton height={16} width="85%" />
-                <Skeleton height={16} width="60%" />
-              </View>
-            ) : analysis?.data ? (
-              <Card tone={2}>
-                <Txt variant="body">{analysis.data.summary}</Txt>
-                {analysis.data.observations.map((o) => (
-                  <Txt key={o} variant="bodySmall" tone="ink2" style={styles.mt6}>
-                    {`• ${o}`}
-                  </Txt>
-                ))}
-              </Card>
-            ) : analysis?.error ? (
-              <Notice tone="error" text={analysis.error} />
-            ) : null}
-            <Button label={t('meal.analyze')} variant="tonal" icon={MessageCircle} onPress={runAnalysis} loading={analysis?.loading} style={styles.alignStart} />
-          </View>
-
           <View style={styles.actions}>
             <ListRow icon={Copy} title={t('meal.duplicateMeal')} onPress={() => setCopyTarget({ step: 'meal', date })} />
             <ListRow icon={CalendarDays} title={t('meal.copyTo')} onPress={() => setCopyTarget({ step: 'day', date })} />
@@ -314,8 +293,8 @@ const styles = StyleSheet.create({
   dot: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   photo: { width: '100%', height: 200 },
   alignStart: { alignSelf: 'flex-start', marginTop: 8 },
-  analysis: { gap: 8, marginBottom: 8 },
-  mt6: { marginTop: 6 },
+  observations: { gap: 8 },
+  write: { marginHorizontal: 20, marginBottom: 12 },
   actions: { marginTop: 16 },
   sheetBody: { paddingHorizontal: 20, gap: 16 },
 });

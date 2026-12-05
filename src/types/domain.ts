@@ -25,10 +25,10 @@ export type NutrientValues = Partial<Record<NutrientKey, number | null>>;
 /** Where a number came from. Shown to the user as a provenance mark. */
 export type ValueSource =
   | 'label' // read from a label by OCR + structured parsing
-  | 'label_ai' // read from a label by the AI model (no OCR)
-  | 'database' // taken from a food database (local, Open Food Facts, USDA)
+  | 'label_ai' // read from a label by an AI model (versions up to 1.0.1, kept for history)
+  | 'database' // taken from a food database (local, Open Food Facts; USDA up to 1.0.1)
   | 'calculated' // derived by the app (kJ->kcal, sodium->salt, recipe totals, Atwater)
-  | 'estimated' // estimated by the AI from a photo
+  | 'estimated' // estimated by an AI model from a photo (versions up to 1.0.1, kept for history)
   | 'manual'; // typed by the user
 
 export type ValueSources = Partial<Record<NutrientKey, ValueSource>>;
@@ -70,6 +70,7 @@ export const FOOD_CATEGORIES = [
 ] as const;
 export type FoodCategory = (typeof FOOD_CATEGORIES)[number];
 
+/** 'usda' and 'ai' only appear on foods saved by versions up to 1.0.1. */
 export type FoodSource = 'generic' | 'openfoodfacts' | 'usda' | 'label' | 'ai' | 'user' | 'recipe';
 
 export const PORTION_UNITS = ['g', 'ml', 'serving', 'piece', 'package', 'tbsp', 'tsp', 'cup', 'kg', 'l', 'oz'] as const;
@@ -215,8 +216,6 @@ export type ThemePreference = 'dark' | 'light' | 'system';
 export type LanguagePreference = 'system' | 'it' | 'en';
 export type WeightUnit = 'kg' | 'lb';
 export type EnergyUnit = 'kcal' | 'kj';
-export type AIProviderId = 'gemini' | 'anthropic' | 'openai';
-export type OcrProviderId = 'mlkit' | 'google-vision' | 'ai';
 
 export interface UserSettings {
   name: string;
@@ -225,9 +224,6 @@ export interface UserSettings {
   theme: ThemePreference;
   weightUnit: WeightUnit;
   energyUnit: EnergyUnit;
-  aiProvider: AIProviderId | null;
-  aiModel: string | null;
-  ocrProvider: OcrProviderId | null;
   saveFoodPhotos: boolean;
   notifications: NotificationPreferences;
   goalProfile: GoalProfile;

@@ -1,6 +1,4 @@
-import { asc, desc, eq, lt, sql } from 'drizzle-orm';
-import { newId } from '@/utils/id';
-import { emitChange } from '../events';
+import { asc, eq, lt, sql } from 'drizzle-orm';
 import * as s from '../schema';
 import type { AppDatabase } from '../types';
 
@@ -42,34 +40,6 @@ export function createCacheRepository(db: AppDatabase) {
 
     clear(): void {
       db.delete(s.externalCache).run();
-    },
-  };
-}
-
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: number;
-}
-
-export function createAssistantRepository(db: AppDatabase) {
-  return {
-    list(limit = 100): ChatMessage[] {
-      const rows = db.select().from(s.assistantMessages).orderBy(desc(s.assistantMessages.createdAt)).limit(limit).all();
-      return rows
-        .reverse()
-        .map((r) => ({ id: r.id, role: r.role as ChatMessage['role'], content: r.content, createdAt: r.createdAt }));
-    },
-    add(role: ChatMessage['role'], content: string): ChatMessage {
-      const msg = { id: newId(), role, content, createdAt: Date.now() };
-      db.insert(s.assistantMessages).values(msg).run();
-      emitChange(['assistant']);
-      return msg;
-    },
-    clear(): void {
-      db.delete(s.assistantMessages).run();
-      emitChange(['assistant']);
     },
   };
 }
